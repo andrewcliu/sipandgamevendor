@@ -1,7 +1,114 @@
 <div class="container my-4" id="expo">
+  <div class='row'>
+    <div class='col-sm-12 col-md-4 offset-md-4'>
+      <%= image_tag('transparent_logo.png', style:'width:100%;') %>
+    </div>
+  </div>
+  </div>
+  <h2 class="title text-center">EXPO CALENDAR</h2>
+
+  <% 
+    # Determine the target month from params or default to current date
+    target_date = begin
+      params[:month].present? ? Date.parse(params[:month]) : Date.current
+    rescue ArgumentError
+      Date.current
+    end
+
+    month_start    = target_date.beginning_of_month
+    month_end      = target_date.end_of_month
+    calendar_start = month_start.beginning_of_week(:sunday)
+    calendar_end   = month_end.end_of_week(:sunday)
+
+    # Group all dated events (both past and upcoming in the view window)
+    dated_events   = @events.select(&:date)
+    tbd_events     = @events.reject(&:date)
+    events_by_date = dated_events.group_by { |e| e.date.to_date }
+
+    prev_month_param = month_start.prev_month.strftime("%Y-%m-%d")
+    next_month_param = month_start.next_month.strftime("%Y-%m-%d")
+  %>
+
+  <div class="calendar-container mb-5">
+    <!-- Month Navigation Bar -->
+    <div class="calendar-month-header d-flex justify-content-between align-items-center">
+      <%= link_to expo_path(month: prev_month_param), class: "btn btn-sm btn-outline-light" do %>
+        &larr; <%= month_start.prev_month.strftime("%b") %>
+      <% end %>
+
+      <h3 class="m-0 text-white"><%= month_start.strftime("%B %Y") %></h3>
+
+      <%= link_to expo_path(month: next_month_param), class: "btn btn-sm btn-outline-light" do %>
+        <%= month_start.next_month.strftime("%b") %> &rarr;
+      <% end %>
+    </div>
+
+    <!-- Calendar Grid -->
+    <div class="calendar-scroll-wrapper">
+      <div class="calendar-grid">
+        <% %w[Sun Mon Tue Wed Thu Fri Sat].each do |day_name| %>
+          <div class="calendar-header-cell"><%= day_name %></div>
+        <% end %>
+
+        <% (calendar_start..calendar_end).each do |day| %>
+          <% 
+            is_current_month = (day.month == month_start.month)
+            is_today         = (day == Date.current)
+            is_past          = (day < Date.current)
+            day_events       = events_by_date[day] || []
+          %>
+          <div class="calendar-cell <%= 'other-month' unless is_current_month %> <%= 'today' if is_today %> <%= 'past-day' if is_past && !is_today %>">
+            <span class="day-number"><%= day.day %></span>
+            
+            <div class="day-events">
+              <% day_events.each do |event| %>
+                <div class="calendar-event-badge <%= 'past-event' if is_past %>">
+                  <strong class="event-title"><%= event.title %></strong>
+                  <% if event.location.present? %>
+                    <div class="event-meta text-truncate">📍 <%= event.location %></div>
+                  <% end %>
+
+                  <% if event.notes.present? %>
+                    <div class="event-popover">
+                      <strong><%= event.title %></strong>
+                      <div class="text-muted small mb-1">📍 <%= event.location %></div>
+                      <hr class="my-1">
+                      <%= event.notes.html_safe %>
+                    </div>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <% if tbd_events.any? %>
+    <div class="tbd-events-section mt-4">
+      <h4 class="text-muted">Dates To Be Announced</h4>
+      <div class="row">
+        <% tbd_events.each do |event| %>
+          <div class="col-md-6 mb-3">
+            <div class="card p-3 shadow-sm border-0 bg-light">
+              <span class="badge bg-secondary mb-2 align-self-start">TBD</span>
+              <h5 class="mb-1"><%= event.title %></h5>
+              <% if event.location.present? %>
+                <p class="small text-muted mb-1">📍 <%= event.location %></p>
+              <% end %>
+              <% if event.notes.present? %>
+                <div class="small"><%= event.notes.html_safe %></div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
   <div class="row">
     <div class="col-sm-4">
-      <%= image_tag('transparent_logo.png') %>
+      <h5 class="subtitle">Who are we?</h5>
       <p>
         Sip and Game Expo brings pop-ups and TCG events to the Bay Area and Sacramento.
       </p>
@@ -22,98 +129,11 @@
       <%= image_tag('expo.jpg', class: 'pop-out-img w-100') %>
     </div>
   </div>
+</div>
 
-  <h2 class="title text-center mt-5 mb-4">UPCOMING EVENTS</h2>
-
-  <% if @events.any? %>
-    <% 
-      dated_events = @events.select(&:date)
-      tbd_events = @events.reject(&:date)
-      events_by_date = dated_events.group_by { |e| e.date.to_date }
-      months = dated_events.map { |e| e.date.beginning_of_month.to_date }.uniq.sort
-    %>
-
-    <% months.each do |month_start| %>
-      <% 
-        month_end = month_start.end_of_month
-        calendar_start = month_start.beginning_of_week(:sunday)
-        calendar_end = month_end.end_of_week(:sunday)
-      %>
-
-      <div class="calendar-container mb-5">
-        <div class="calendar-month-header">
-          <h3 class='subtitle text-center'><%= month_start.strftime("%B %Y") %></h3>
-        </div>
-
-        <div class="calendar-scroll-wrapper">
-          <div class="calendar-grid">
-            <% %w[Sun Mon Tue Wed Thu Fri Sat].each do |day_name| %>
-              <div class="calendar-header-cell"><%= day_name %></div>
-            <% end %>
-
-            <% (calendar_start..calendar_end).each do |day| %>
-              <% 
-                is_current_month = (day.month == month_start.month)
-                is_today = (day == Date.current)
-                day_events = events_by_date[day] || []
-              %>
-              <div class="calendar-cell <%= 'other-month' unless is_current_month %> <%= 'today' if is_today %> <%= 'has-events' if day_events.any? %>">
-                <span class="day-number"><%= day.day %></span>
-                
-                <div class="day-events">
-                  <% day_events.each do |event| %>
-                    <div class="calendar-event-badge">
-                      <strong class="event-title"><%= event.title %></strong>
-                      <% if event.location.present? %>
-                        <div class="event-meta text-truncate">📍 <%= event.location %></div>
-                      <% end %>
-                      <% if event.notes.present? %>
-                        <div class="event-popover">
-                          <strong><%= event.title %></strong>
-                          <div class="text-muted small mb-1">📍 <%= event.location %></div>
-                          <hr class="my-1">
-                          <%= event.notes.html_safe %>
-                        </div>
-                      <% end %>
-                    </div>
-                  <% end %>
-                </div>
-              </div>
-            <% end %>
-          </div>
-        </div>
-      </div>
-    <% end %>
-
-    <%# Section for events without a set date %>
-    <% if tbd_events.any? %>
-      <div class="tbd-events-section mt-4">
-        <h4 class="text-muted">Dates To Be Announced</h4>
-        <div class="row">
-          <% tbd_events.each do |event| %>
-            <div class="col-md-6 mb-3">
-              <div class="card p-3 shadow-sm">
-                <span class="badge bg-secondary mb-2 align-self-start">TBD</span>
-                <h5><%= event.title %></h5>
-                <% if event.location.present? %><p class="small mb-1">📍 <%= event.location %></p><% end %>
-                <% if event.notes.present? %><%= event.notes.html_safe %><% end %>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      </div>
-    <% end %>
-
-  <% else %>
-    <div class="text-center py-5 bg-light rounded">
-      <p class="text-muted mb-3">No events found.</p>
-      <%= link_to "Create your first event", new_event_path, class: "btn btn-outline-primary btn-sm" %>
-    </div>
-  <% end %>
 </div>
 
 <style>
-/* Image Hover */
 .pop-out-img {
   border-radius: 12px;
   transition: transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out;
@@ -123,28 +143,19 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
 
-/* Calendar Container */
 .calendar-container {
   background: #ffffff;
   border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-  border: 1px solid #e9ecef;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  border: 1px solid #dee2e6;
   overflow: hidden;
 }
 
 .calendar-month-header {
   background: #212529;
-  color: #fff;
-  padding: 1rem 1.5rem;
+  padding: 0.85rem 1.25rem;
 }
 
-.calendar-month-header h3 {
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 600;
-}
-
-/* Responsive horizontal scrolling on smaller screens */
 .calendar-scroll-wrapper {
   width: 100%;
   overflow-x: auto;
@@ -153,10 +164,9 @@
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(130px, 1fr));
-  min-width: 910px; /* Ensures grid remains readable on mobile via swipe */
+  min-width: 910px;
 }
 
-/* Header Cells (Days of week) */
 .calendar-header-cell {
   background-color: #f8f9fa;
   padding: 0.75rem 0.5rem;
@@ -168,14 +178,12 @@
   border-bottom: 1px solid #dee2e6;
   border-right: 1px solid #dee2e6;
 }
-
 .calendar-header-cell:last-child {
   border-right: none;
 }
 
-/* Day Cells */
 .calendar-cell {
-  min-height: 110px;
+  min-height: 115px;
   padding: 0.5rem;
   border-bottom: 1px solid #dee2e6;
   border-right: 1px solid #dee2e6;
@@ -184,18 +192,18 @@
   display: flex;
   flex-direction: column;
 }
-
 .calendar-cell:nth-child(7n) {
   border-right: none;
 }
-
 .calendar-cell.other-month {
-  background-color: #fafbfc;
-  opacity: 0.55;
+  background-color: #fcfcfc;
+  opacity: 0.45;
 }
-
 .calendar-cell.today {
   background-color: #f0f7ff;
+}
+.calendar-cell.past-day {
+  background-color: #fafafa;
 }
 
 .day-number {
@@ -204,12 +212,10 @@
   color: #495057;
   margin-bottom: 0.35rem;
 }
-
 .calendar-cell.today .day-number {
   color: #0d6efd;
 }
 
-/* Events Inside Cells */
 .day-events {
   display: flex;
   flex-direction: column;
@@ -224,25 +230,26 @@
   border-radius: 6px;
   font-size: 0.75rem;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   transition: transform 0.15s ease;
 }
-
 .calendar-event-badge:hover {
   transform: translateY(-1px);
+}
+.calendar-event-badge.past-event {
+  background: #6c757d;
+  opacity: 0.85;
 }
 
 .event-title {
   display: block;
   line-height: 1.2;
 }
-
 .event-meta {
   font-size: 0.68rem;
   opacity: 0.9;
 }
 
-/* Popover on Hover for details/notes */
 .event-popover {
   display: none;
   position: absolute;
@@ -254,12 +261,11 @@
   color: #fff;
   padding: 0.65rem;
   border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   z-index: 100;
   font-size: 0.75rem;
   pointer-events: none;
 }
-
 .calendar-event-badge:hover .event-popover {
   display: block;
 }
