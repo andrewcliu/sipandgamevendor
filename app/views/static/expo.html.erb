@@ -1,66 +1,109 @@
-
-<div class="container my-4" id='expo'>
-  <div class='row'>
-    <div class='col-sm-4'>
+<div class="container my-4" id="expo">
+  <div class="row">
+    <div class="col-sm-4">
       <%= image_tag('transparent_logo.png') %>
       <p>
         Sip and Game Expo brings pop-ups and TCG events to the Bay Area and Sacramento.
       </p>
-      <h5 class='subtitle'>Built for the community</h5>
-      <p>
-        
-          <ul>
-            <li>Competitive tabling rates for vendors</li>
-            <li>Free entry for ALL attendees regardless of age (CA)</li>
-            <li>Free parking (at home venues i.e Pacific Lighthouse & College of Alameda)</li>
-            <li>
-              Free limited boba as a perk if venue permits 
-            </li>
-          </ul>
-      </p>
-      <h5 class='subtitle'>Grow the community together</h5>
-      <button class='btn-danger btn btn-lg disabled'>BECOME A VENDOR</button>
-      <br><br>  
+      <h5 class="subtitle">Built for the community</h5>
+      <ul>
+        <li>Competitive tabling rates for vendors</li>
+        <li>Free entry for ALL attendees regardless of age (CA)</li>
+        <li>Free parking (at home venues i.e Pacific Lighthouse & College of Alameda)</li>
+        <li>Free limited boba as a perk if venue permits</li>
+      </ul>
+      <h5 class="subtitle">Grow the community together</h5>
+      <button class="btn-danger btn btn-lg disabled">BECOME A VENDOR</button>
+      <br><br>
       <%= link_to 'BECOME A SPONSOR', new_sponsor_path, class: 'btn btn-danger btn-lg' %>
       <br><br>
     </div>
-    <div class='col-sm-8'>
-      <%= image_tag('expo.jpg', class:'pop-out-img') %>
+    <div class="col-sm-8">
+      <%= image_tag('expo.jpg', class: 'pop-out-img w-100') %>
     </div>
   </div>
-  <h2 class="title text-center mt-4">UPCOMING EVENTS</h2>
+
+  <h2 class="title text-center mt-5 mb-4">UPCOMING EVENTS</h2>
+
   <% if @events.any? %>
-    <div class="events-masonry mt-4">
-      <% @events.each do |event| %>
-        <div class="events-masonry-item">
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="badge bg-primary text-wrap">
-                  📅 <%= event.date&.strftime("%b %d, %Y") || "TBD" %>
-                </span>
-              </div>
+    <% 
+      dated_events = @events.select(&:date)
+      tbd_events = @events.reject(&:date)
+      events_by_date = dated_events.group_by { |e| e.date.to_date }
+      months = dated_events.map { |e| e.date.beginning_of_month.to_date }.uniq.sort
+    %>
 
-              <h3 class="card-title mt-2 mb-2" style="color:white;">
-                <%= event.title %>
-              </h3>
+    <% months.each do |month_start| %>
+      <% 
+        month_end = month_start.end_of_month
+        calendar_start = month_start.beginning_of_week(:sunday)
+        calendar_end = month_end.end_of_week(:sunday)
+      %>
 
-              <% if event.location.present? %>
-                <p class="card-text small mb-0" style="color:white;">
-                  📍 <%= event.location %>
-                  <hr>
-                  <% if event.notes.present? %>
-                    <%= event.notes.html_safe %>
-                  <% else %>
-                    No info yet
+      <div class="calendar-container mb-5">
+        <div class="calendar-month-header">
+          <h3 class='subtitle text-center'><%= month_start.strftime("%B %Y") %></h3>
+        </div>
+
+        <div class="calendar-scroll-wrapper">
+          <div class="calendar-grid">
+            <% %w[Sun Mon Tue Wed Thu Fri Sat].each do |day_name| %>
+              <div class="calendar-header-cell"><%= day_name %></div>
+            <% end %>
+
+            <% (calendar_start..calendar_end).each do |day| %>
+              <% 
+                is_current_month = (day.month == month_start.month)
+                is_today = (day == Date.current)
+                day_events = events_by_date[day] || []
+              %>
+              <div class="calendar-cell <%= 'other-month' unless is_current_month %> <%= 'today' if is_today %> <%= 'has-events' if day_events.any? %>">
+                <span class="day-number"><%= day.day %></span>
+                
+                <div class="day-events">
+                  <% day_events.each do |event| %>
+                    <div class="calendar-event-badge">
+                      <strong class="event-title"><%= event.title %></strong>
+                      <% if event.location.present? %>
+                        <div class="event-meta text-truncate">📍 <%= event.location %></div>
+                      <% end %>
+                      <% if event.notes.present? %>
+                        <div class="event-popover">
+                          <strong><%= event.title %></strong>
+                          <div class="text-muted small mb-1">📍 <%= event.location %></div>
+                          <hr class="my-1">
+                          <%= event.notes.html_safe %>
+                        </div>
+                      <% end %>
+                    </div>
                   <% end %>
-                </p>
-              <% end %>
-            </div>
+                </div>
+              </div>
+            <% end %>
           </div>
         </div>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
+
+    <%# Section for events without a set date %>
+    <% if tbd_events.any? %>
+      <div class="tbd-events-section mt-4">
+        <h4 class="text-muted">Dates To Be Announced</h4>
+        <div class="row">
+          <% tbd_events.each do |event| %>
+            <div class="col-md-6 mb-3">
+              <div class="card p-3 shadow-sm">
+                <span class="badge bg-secondary mb-2 align-self-start">TBD</span>
+                <h5><%= event.title %></h5>
+                <% if event.location.present? %><p class="small mb-1">📍 <%= event.location %></p><% end %>
+                <% if event.notes.present? %><%= event.notes.html_safe %><% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
   <% else %>
     <div class="text-center py-5 bg-light rounded">
       <p class="text-muted mb-3">No events found.</p>
@@ -69,44 +112,155 @@
   <% end %>
 </div>
 
-<style type="text/css">
-  /* Card or Image Pop-Out Effect */
-
-/* Standalone Image Pop-Out */
+<style>
+/* Image Hover */
 .pop-out-img {
   border-radius: 12px;
   transition: transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out;
 }
-
 .pop-out-img:hover {
-  transform: scale(1.03);
+  transform: scale(1.02);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
-/* Container creates vertical columns instead of horizontal rows */
-.events-masonry {
-  column-count: 1;
-  column-gap: 1.5rem;
+
+/* Calendar Container */
+.calendar-container {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  border: 1px solid #e9ecef;
+  overflow: hidden;
 }
 
-/* 2 columns on tablets */
-@media (min-width: 768px) {
-  .events-masonry {
-    column-count: 2;
-  }
+.calendar-month-header {
+  background: #212529;
+  color: #fff;
+  padding: 1rem 1.5rem;
 }
 
-/* 3 columns on desktops */
-@media (min-width: 992px) {
-  .events-masonry {
-    column-count: 3;
-  }
+.calendar-month-header h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
 }
 
-/* Items stack snugly with consistent bottom spacing */
-.events-masonry-item {
-  display: inline-block;
+/* Responsive horizontal scrolling on smaller screens */
+.calendar-scroll-wrapper {
   width: 100%;
-  margin-bottom: 1.5rem;
-  break-inside: avoid-column; /* Prevents cards from splitting between columns */
+  overflow-x: auto;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(130px, 1fr));
+  min-width: 910px; /* Ensures grid remains readable on mobile via swipe */
+}
+
+/* Header Cells (Days of week) */
+.calendar-header-cell {
+  background-color: #f8f9fa;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: #6c757d;
+  border-bottom: 1px solid #dee2e6;
+  border-right: 1px solid #dee2e6;
+}
+
+.calendar-header-cell:last-child {
+  border-right: none;
+}
+
+/* Day Cells */
+.calendar-cell {
+  min-height: 110px;
+  padding: 0.5rem;
+  border-bottom: 1px solid #dee2e6;
+  border-right: 1px solid #dee2e6;
+  position: relative;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.calendar-cell.other-month {
+  background-color: #fafbfc;
+  opacity: 0.55;
+}
+
+.calendar-cell.today {
+  background-color: #f0f7ff;
+}
+
+.day-number {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #495057;
+  margin-bottom: 0.35rem;
+}
+
+.calendar-cell.today .day-number {
+  color: #0d6efd;
+}
+
+/* Events Inside Cells */
+.day-events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.calendar-event-badge {
+  position: relative;
+  background: #dc3545;
+  color: #fff;
+  padding: 0.3rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  transition: transform 0.15s ease;
+}
+
+.calendar-event-badge:hover {
+  transform: translateY(-1px);
+}
+
+.event-title {
+  display: block;
+  line-height: 1.2;
+}
+
+.event-meta {
+  font-size: 0.68rem;
+  opacity: 0.9;
+}
+
+/* Popover on Hover for details/notes */
+.event-popover {
+  display: none;
+  position: absolute;
+  bottom: 105%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  background: #212529;
+  color: #fff;
+  padding: 0.65rem;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  z-index: 100;
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
+.calendar-event-badge:hover .event-popover {
+  display: block;
 }
 </style>
