@@ -64,7 +64,7 @@
 
               <% if event.notes.present? %>
                 <p class="card-text text-white-50 small mb-3">
-                  <%= truncate(event.notes.html_safe, length: 100) %>
+                  <%= event.notes.html_safe %>
                 </p>
               <% end %>
 
