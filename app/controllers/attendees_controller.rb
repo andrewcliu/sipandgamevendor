@@ -64,7 +64,7 @@ class AttendeesController < ApplicationController
   end
 
   def attendee_params
-    params.require(:attendee).permit(:username, :ig_handle, :email, :pin, :pin_confirmation)
+    params.require(:attendee).permit(:username, :email, :ig_handle, :pin)
   end
 
   def profile_params
