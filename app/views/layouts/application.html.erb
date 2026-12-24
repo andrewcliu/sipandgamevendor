@@ -15,22 +15,30 @@
       </script>
     <% end %>
 
-    <% if params[:action] == 'boba_tea_menu' %>
-      <title><%= content_for(:title) || "Sip and Game Boba Tea" %></title>
-      <meta name="description" content="Sip & Game in Carmichael menu options tailored for our gamers.">
-      <meta name="keywords" content="boba tea, card games, Carmichael, TCG events, fruit drinks, game cafe, console games, TCG near me, Pokemon tcg near me, Magic near me">
+    <% if params[:action] == 'tcg_locations' %>
+      <title><%= content_for(:title) || "TCG Locations & Venues | Sip and Game" %></title>
+      <meta name="description" content="Find Sip and Game Expo TCG venues across the Bay Area and Sacramento, including Pacific Lighthouse in Alameda, College of Alameda, and Sip in Game in Carmichael.">
+      <meta name="keywords" content="TCG locations Bay Area, card shows Alameda, Pacific Lighthouse card show, College of Alameda card show, Sip in Game Carmichael, Sacramento TCG events, Pokemon card show near me, One Piece TCG Bay Area">
     <% elsif params[:action] == 'gallery' %>
       <title><%= content_for(:title) || "Sip and Game Gallery" %></title>
-      <meta name="description" content="Explore Sip & Game’s gallery — showcasing our gaming lounge, TCG events, boba creations, and community moments in Carmichael.">
-      <meta name="keywords" content="Sip and Game gallery, Carmichael gaming cafe, boba drinks photos, card shop events, TCG tournaments Sacramento, Magic Commander nights, Pokemon TCG events, gaming lounge pictures, community card shows, Sacramento game cafe">
+      <meta name="description" content="Explore Sip & Game’s gallery — showcasing our card shows, TCG events, gaming lounge, boba creations, and community moments across the Bay Area and Sacramento.">
+      <meta name="keywords" content="Sip and Game gallery, Bay Area card show photos, Alameda TCG events, Carmichael gaming cafe, boba drinks photos, Pokemon TCG events, One Piece TCG, Magic Commander nights, community card shows, Sacramento game cafe">
     <% elsif params[:action] == 'all_about_sip' %>
       <title><%= content_for(:title) || "All About Sip and Game" %></title>
-      <meta name="description" content="Learn about Sip & Game — a community-driven gaming lounge and café in Carmichael. We bring together trading card games, console play, and boba drinks with weekly events, tournaments, and card shows.">
-      <meta name="keywords" content="Sip and Game Carmichael, about Sip and Game, gaming café Sacramento, community card shop, TCG events Carmichael, Magic Commander Sacramento, Pokemon TCG Sacramento, boba and gaming lounge, Sacramento card shows, gaming community café">
+      <meta name="description" content="Learn about Sip & Game — a community-driven TCG expo, gaming lounge, and café bringing together trading card games, free-entry card shows, and boba across Alameda, the Bay Area, and Carmichael.">
+      <meta name="keywords" content="Sip and Game Expo, about Sip and Game, Alameda card shows, Bay Area TCG events, Carmichael gaming café, community card shop, Pokemon TCG Bay Area, Magic Commander Sacramento, boba and gaming lounge, free admission card show">
+    <% elsif controller_name == 'events' %>
+      <title><%= content_for(:title) || "Upcoming TCG Card Shows & Events | Sip and Game" %></title>
+      <meta name="description" content="Browse upcoming Sip and Game Expo trading card shows and pop-ups across Alameda, the Bay Area, and Sacramento. Free admission, free parking, and community giveaways.">
+      <meta name="keywords" content="upcoming card shows Bay Area, Alameda card show schedule, Sacramento card shows, Pokemon TCG events near me, free admission card show, Sip and Game Expo, vendor tables Bay Area">
+    <% elsif controller_name == 'attendee_sessions' || (controller_name == 'attendees' && params[:action] == 'new') %>
+      <title><%= content_for(:title) || "Attendee Check-In & Login | Sip and Game" %></title>
+      <meta name="description" content="Sign in or register for Sip and Game event check-ins to track your attendance, earn monthly top-attendee perks, and enter monthly giveaways.">
+      <meta name="keywords" content="Sip and Game check-in, TCG event check-in, Sip and Game Expo rewards, monthly giveaways, card show attendee login">
     <% else %>
-      <title><%= content_for(:title) || "Sip and Game TCG & Boba" %></title>
-      <meta name="description" content="Sip & Game in Carmichael offers boba tea, tabletop games, and a chill space to sip, play, and connect.">
-      <meta name="keywords" content="boba tea, card games, Carmichael, TCG events, fruit drinks, game cafe, console games, TCG near me, Pokemon tcg near me, Magic near me">
+      <title><%= content_for(:title) || "Sip and Game | Bay Area & Sacramento TCG Card Shows & Boba" %></title>
+      <meta name="description" content="Sip and Game hosts free-admission TCG card shows and pop-ups across Alameda, the Bay Area, and Carmichael with Pokémon, One Piece, Magic, boba, and monthly giveaways.">
+      <meta name="keywords" content="Sip and Game, Bay Area card shows, Alameda TCG events, Carmichael gaming cafe, boba tea, Pokemon TCG near me, One Piece TCG near me, Magic near me, free entry card show, Sacramento TCG events">
     <% end %>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
