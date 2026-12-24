@@ -1,5 +1,17 @@
 class SitemapsController < ApplicationController
-  def index
-    @pages = [ root_url, boba_tea_menu_url, all_about_sip_url, gallery_url, expo_url ]
+  def show
+    @pages = [
+      root_url,
+      tcg_locations_url,
+      gallery_url,
+      all_about_sip_url,
+      events_url,
+      new_sponsor_url,
+      new_attendee_session_url,
+      new_attendee_url
+    ]
+
+    @events = Event.order(date: :desc)
+    @pages += @events.map { |event| event_url(event) }
   end
 end

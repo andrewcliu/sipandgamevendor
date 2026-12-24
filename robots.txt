@@ -1,7 +1,15 @@
 User-agent: *
 Disallow: /dashboard
-Disallow: /events/
-Disallow: /vendors/
+Disallow: /login
+Disallow: /logout
 Disallow: /sessions/
+Disallow: /vendors/
+Disallow: /sponsors
+Disallow: /attendees/
+Disallow: /attendee_session/
+Disallow: /pin_reset/
+Allow: /sponsors/new
+Allow: /attendees/new
+Allow: /attendee_session/new
 
 Sitemap: https://sipandgame.com/sitemap.xml
