@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  username: MyString
+  ig_handle: MyString
+  email: MyString
+  pin_digest: MyString
+
+two:
+  username: MyString
+  ig_handle: MyString
+  email: MyString
+  pin_digest: MyString

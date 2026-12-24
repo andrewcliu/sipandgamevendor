@@ -10,9 +10,32 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_08_14_013001) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_23_211546) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
+
+  create_table "attendees", force: :cascade do |t|
+    t.string "username", null: false
+    t.string "ig_handle"
+    t.string "email"
+    t.string "pin_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_attendees_on_email", unique: true, where: "((email IS NOT NULL) AND ((email)::text <> ''::text))"
+    t.index ["ig_handle"], name: "index_attendees_on_ig_handle", unique: true, where: "((ig_handle IS NOT NULL) AND ((ig_handle)::text <> ''::text))"
+    t.index ["username"], name: "index_attendees_on_username", unique: true
+  end
+
+  create_table "check_ins", force: :cascade do |t|
+    t.bigint "attendee_id", null: false
+    t.bigint "event_id", null: false
+    t.datetime "checked_in_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["attendee_id", "event_id"], name: "index_check_ins_on_attendee_id_and_event_id", unique: true
+    t.index ["attendee_id"], name: "index_check_ins_on_attendee_id"
+    t.index ["event_id"], name: "index_check_ins_on_event_id"
+  end
 
   create_table "events", force: :cascade do |t|
     t.date "date"
@@ -21,6 +44,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_14_013001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "notes"
+    t.string "checkin_code"
+    t.boolean "show_vendors", default: false, null: false
+    t.integer "max_vendors"
+    t.boolean "allow_vendor_signup", default: false, null: false
+    t.boolean "show_to_non_admins", default: false, null: false
+    t.index ["checkin_code"], name: "index_events_on_checkin_code", unique: true
   end
 
   create_table "sponsors", force: :cascade do |t|
@@ -37,6 +66,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_14_013001) do
     t.string "password_digest"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "admin", default: false, null: false
   end
 
   create_table "vendors", force: :cascade do |t|
@@ -54,5 +84,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_14_013001) do
     t.index ["event_id"], name: "index_vendors_on_event_id"
   end
 
+  add_foreign_key "check_ins", "attendees"
+  add_foreign_key "check_ins", "events"
   add_foreign_key "vendors", "events"
 end

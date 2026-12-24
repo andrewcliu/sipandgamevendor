@@ -1,0 +1,67 @@
+<%= form_with model: event, local: true do |f| %>
+  <% if event.errors.any? %>
+    <div class="alert alert-danger rounded shadow-sm">
+      <h5 class="alert-heading h6 fw-bold">Please fix the following errors:</h5>
+      <ul class="mb-0 small">
+        <% event.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-12 col-md-8">
+      <%= f.label :title, "Event Title", class: "form-label fw-bold" %>
+      <%= f.text_field :title, class: "form-control", required: true, placeholder: "e.g., Free Trade Night #7" %>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <%= f.label :date, "Event Date", class: "form-label fw-bold" %>
+      <%= f.date_field :date, class: "form-control", required: true %>
+    </div>
+
+    <div class="col-12 col-md-8">
+      <%= f.label :location, class: "form-label fw-bold" %>
+      <%= f.text_field :location, class: "form-control", placeholder: "e.g., Pacific Lighthouse" %>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <%= f.label :checkin_code, "Check-In Code", class: "form-label fw-bold" %>
+      <%= f.text_field :checkin_code, class: "form-control", placeholder: "e.g., 1028" %>
+      <div class="form-text">Entered manually by attendees in person.</div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <%= f.label :max_vendors, "Max Vendors", class: "form-label fw-bold" %>
+      <%= f.number_field :max_vendors, class: "form-control", min: 0, placeholder: "Optional cap" %>
+    </div>
+
+    <div class="col-12 col-md-8 d-flex flex-column justify-content-end gap-2 pb-1">
+      <div class="form-check form-switch">
+        <%= f.check_box :show_vendors, class: "form-check-input", role: "switch" %>
+        <%= f.label :show_vendors, "Show vendor lineup publicly", class: "form-check-label fw-semibold" %>
+      </div>
+      <div class="form-check form-switch">
+        <%= f.check_box :allow_vendor_signup, class: "form-check-input", role: "switch" %>
+        <%= f.label :allow_vendor_signup, "Allow vendor sign-ups", class: "form-check-label fw-semibold" %>
+      </div>
+      <% if current_user&.admin? %>
+        <div class="form-check form-switch">
+          <%= f.check_box :show_to_non_admins, class: "form-check-input", role: "switch" %>
+          <%= f.label :show_to_non_admins, "Show to non-admin users", class: "form-check-label fw-semibold" %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :notes, class: "form-label fw-bold" %>
+      <%= f.text_area :notes, rows: 3, class: "form-control", placeholder: "Event details, parking, giveaways, etc." %>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <%= f.submit event.new_record? ? "Create Event" : "Save Changes", class: "btn btn-primary" %>
+    <%= link_to "Cancel", event.new_record? ? dashboard_path : event_path(event), class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

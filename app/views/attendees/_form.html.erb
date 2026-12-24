@@ -1,0 +1,43 @@
+<%= form_with model: attendee, local: true do |f| %>
+  <% if attendee.errors.any? %>
+    <div class="alert alert-danger rounded shadow-sm">
+      <h5 class="alert-heading h6 fw-bold">Please fix the following errors:</h5>
+      <ul class="mb-0 small">
+        <% attendee.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.label :username, class: "form-label fw-bold" %>
+    <%= f.text_field :username, class: "form-control", placeholder: "e.g., cardcollector", required: true %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :ig_handle, "Instagram Handle", class: "form-label fw-bold" %>
+    <div class="input-group">
+      <span class="input-group-text">@</span>
+      <%= f.text_field :ig_handle, class: "form-control", placeholder: "yourhandle" %>
+    </div>
+    <div class="form-text">Provide an Instagram handle or email (or both).</div>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :email, class: "form-label fw-bold" %>
+    <%= f.email_field :email, class: "form-control", placeholder: "you@example.com" %>
+  </div>
+
+  <% if attendee.new_record? %>
+    <div class="mb-4">
+      <%= f.label :pin, "Create a 4–6 Digit PIN", class: "form-label fw-bold" %>
+      <%= f.password_field :pin, class: "form-control", inputmode: "numeric", maxlength: 6, required: true, placeholder: "e.g., 1234" %>
+    </div>
+  <% end %>
+
+  <div class="d-grid gap-2">
+    <%= f.submit attendee.new_record? ? "Create Account" : "Save Changes", class: "btn btn-success" %>
+    <%= link_to "Cancel", attendee.new_record? ? root_path : attendee_path(attendee), class: "btn btn-outline-secondary btn-sm" %>
+  </div>
+<% end %>

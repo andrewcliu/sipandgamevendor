@@ -1,20 +1,35 @@
 Rails.application.routes.draw do
-    resources :events
-    resources :vendors
-    resources :sponsors
-    get "sessions/new"
-    get "sessions/create"
-    get "sessions/destroy"
-    get 'expo' => 'static#expo'
-    get "/sitemap.xml", to: "sitemaps#index", defaults: { format: "xml" }
-    get 'dashboard' => 'static#dashboard'
-    get 'login', to: 'sessions#new'
-    post 'login', to: 'sessions#create'
-    delete 'logout', to: 'sessions#destroy'
-    get "boba_tea_menu" => "static#boba_tea_menu"
-    get "gallery" => "static#gallery"
-    get "all_about_sip" => "static#all_about_sip"
-    root 'static#index'
+  resources :vendors
+  resources :sponsors
+  resources :events do
+    resources :vendor_signups, only: [:new, :create]
+    resources :check_ins, only: [:index, :new, :create, :destroy]
+  end
 
+  # Attendee login / logout
+  resource :attendee_session, only: [:new, :create, :destroy]
 
+  # Attendee profile & self-service PIN change (+ admin index/destroy)
+  resources :attendees do
+    member do
+      get :edit_pin
+      patch :update_pin
+    end
+  end
+
+  # Optional: self-service "Forgot PIN" via email/username
+  resource :pin_reset, only: [:new, :create, :edit, :update]
+
+  get "sessions/new"
+  get "sessions/create"
+  get "sessions/destroy"
+  get "/sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }
+  get "dashboard" => "static#dashboard"
+  get "login", to: "sessions#new"
+  post "login", to: "sessions#create"
+  delete "logout", to: "sessions#destroy"
+  get "tcg_locations", to: "static#tcg_locations", as: :tcg_locations
+  get "gallery" => "static#gallery"
+  get "all_about_sip" => "static#all_about_sip"
+  root "static#index"
 end

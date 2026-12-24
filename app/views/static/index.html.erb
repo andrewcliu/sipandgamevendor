@@ -1,102 +1,169 @@
-<div id="content">
-
-
-  
-  <h2 class="title text-center">COMMUNITY DRIVEN</h2>
-  <div class="row">
-    <div class='col-md-6'>
-      <%= image_tag('tekken_tourney.jpg', style:'width:100%;border-radius:5px;') %>
-    </div>
-    <div class='col-md-6'>
-      <p>Welcome to Sip and Game where gaming, trading cards (Pokemon, MTG & more), and boba all come together in one vibrant space. Dive into the action on our five 50-inch TVs, test your reflexes in spontaneous tournaments, connect with the community, or settle in for a round of Magic: Commander.</p>
-
-      <p>We aim to be community-driven lounge hosting weekly events, tournaments, and card shows designed to bring players and collectors together. Whether you are here to recharge, meet new friends, enjoy a refreshing boba, or simply relax, Sip and Game is your spot.</p>
-      <p>We can't wait to welcome you!</p>
-      <p>
-        For up to date info on our events please follow us on our <%= link_to 'Instagram', 'https://www.instagram.com/sipandgame/' %>!
-      </p>
-      <br>
-      <h3 class="subtitle">Carmichael business info</h3>
-      <p>
-        <i class="fa-solid fa-envelope"></i>: sipandgame.carmichael@gmail.com
-      </p>
-      <p>
-        <i class="fa-solid fa-address-card"></i>: <%= link_to '6428-A Fair Oaks Blvd, Carmichael CA', 'https://maps.app.goo.gl/BaWVzErfDVHbo6jJ8' %>
-      </p>
-      <p>
-        <i class="fa-solid fa-phone"></i>: (916) 545-4038
-      </p>
+<div id="content" class="py-3 py-md-4">
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3 mb-md-4">
+    <h2 class="title fs-4 fs-md-2 mb-0">
+      <i class="bi bi-calendar-event me-2 text-primary"></i>Shows &amp; Pop-ups
+    </h2>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <%= link_to new_sponsor_path, class: "btn btn-warning btn-sm" do %>
+        <i class="bi bi-briefcase me-1"></i>Sponsor Sign Up
+      <% end %>
+      <span class="badge bg-dark fs-6 align-self-start align-self-sm-auto">
+        <%= pluralize(@events.count, 'event') %>
+      </span>
     </div>
   </div>
-  <br>
-  <br>
-  <h2 class="title text-center">WHAT WE HAVE CARMICHAEL</h2>
-  <div class='row'>
-    <div class='col-sm-12 col-md-5'>
 
-      <div class='mt-4'>
-        <div class="card">
-          <%= image_tag('pokemon.jpg', {class:'card-img-top', alt:'pokemon pikachu image'}) %>
-          <div class="card-body">
-            <h3 class="card-title">TCG</h3>
-            <p class="card-text">Pokemon and Magic The Gathering. Hosting events weekly!</p>
-            <%= link_to 'SIGN UP FOR TOURNEY', 'https://sipandgametcg.com', class:'btn btn-danger' %>
+  <% if @events.any? %>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-md-4">
+      <% @events.each do |event| %>
+        <% has_image = event.respond_to?(:image) && event.image.attached? %>
+        <% location_image = respond_to?(:event_card_image_path) ? event_card_image_path(event) : nil %>
+        <% modal_id = "vendorsModal-event-#{event.id}" %>
+        <% is_full = event.vendor_capacity_reached? %>
+        <div class="col">
+          <div class="card h-100 shadow-sm border-0 overflow-hidden">
+            <% if has_image %>
+              <%= image_tag event.image,
+                    alt: event.title,
+                    class: "card-img-top w-100 object-fit-cover",
+                    style: "height: 160px; max-height: 200px;" %>
+            <% elsif location_image.present? %>
+              <%= image_tag location_image,
+                    alt: "#{event.location} venue",
+                    class: "card-img-top w-100 object-fit-cover",
+                    style: "height: 160px; max-height: 200px;" %>
+            <% else %>
+              <div class="bg-dark text-white d-flex flex-column justify-content-center align-items-center px-3 text-center w-100"
+                   style="height: 160px;">
+                <i class="bi bi-controller fs-2 fs-md-1 text-warning mb-1 mb-md-2"></i>
+                <span class="small text-uppercase text-white-50">Event Flyer Coming Soon</span>
+              </div>
+            <% end %>
+
+            <div class="card-body p-3 p-md-4 d-flex flex-column">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
+                <span class="badge bg-danger">
+                  <i class="bi bi-calendar3 me-1"></i>
+                  <%= event.date.strftime("%b %d, %Y") %>
+                </span>
+                <small class="text-white-50">
+                  <%= event.date.strftime("%A") %>
+                </small>
+              </div>
+
+              <h3 class="card-title fs-6 fs-md-5 fw-normal mb-2">
+                <%= link_to event.title, event_path(event), class: "text-decoration-none text-white" %>
+              </h3>
+
+              <% if event.location.present? %>
+                <p class="text-light small mb-2">
+                  <i class="bi bi-geo-alt-fill me-1 text-warning flex-shrink-0"></i>
+                  <%= event.location %>
+                </p>
+              <% end %>
+
+              <% if event.notes.present? %>
+                <p class="card-text text-white-50 small mb-3">
+                  <%= truncate(event.notes, length: 100) %>
+                </p>
+              <% end %>
+
+              <div class="mt-auto pt-2 d-grid gap-2">
+                <% if event.show_vendors? %>
+                  <button type="button"
+                          class="btn btn-sm btn-primary w-100"
+                          data-bs-toggle="modal"
+                          data-bs-target="#<%= modal_id %>">
+                    <i class="bi bi-shop me-1"></i>View Vendors (<%= event.vendors.size %>)
+                  </button>
+                <% end %>
+
+                <% if event.allow_vendor_signup? %>
+                  <% if is_full %>
+                    <button type="button" class="btn btn-sm btn-secondary w-100" disabled aria-disabled="true">
+                      <i class="bi bi-slash-circle me-1"></i>Vendor Sign Up Full
+                    </button>
+                  <% else %>
+                    <%= link_to new_event_vendor_signup_path(event), class: "btn btn-sm btn-outline-primary w-100" do %>
+                      <i class="bi bi-plus-circle me-1"></i>Vendor Sign Up
+                    <% end %>
+                  <% end %>
+                <% end %>
+
+                <%= link_to new_event_check_in_path(event), class: "btn btn-sm btn-success w-100" do %>
+                  <i class="bi bi-check2-circle me-1"></i>Attendee Check-In
+                <% end %>
+              </div>
+            </div>
           </div>
         </div>
 
-      </div>
-
+        <% if event.show_vendors? %>
+          <div class="modal fade" id="<%= modal_id %>" tabindex="-1" aria-labelledby="<%= modal_id %>Label" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+              <div class="modal-content text-white border border-secondary border-opacity-25 shadow-lg overflow-hidden"
+                   style="background-color: var(--bg-surface);">
+                <div class="modal-header text-white border-secondary border-opacity-25 py-3"
+                     style="background-color: var(--bg-navbar);">
+                  <div>
+                    <h5 class="modal-title subtitle fw-normal text-white mb-0" id="<%= modal_id %>Label">
+                      <i class="bi bi-shop me-2 text-warning"></i><%= event.title %>
+                    </h5>
+                    <small class="text-white-50">
+                      <i class="bi bi-calendar3 me-1"></i><%= event.date.strftime("%b %d, %Y") %>
+                    </small>
+                  </div>
+                  <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-white p-3 p-md-4" style="background-color: var(--bg-surface);">
+                  <% ig_vendors = event.vendors.select { |v| v.ig_handle.present? }.sort_by { |v| v.ig_handle.delete_prefix("@").downcase } %>
+                  <% if ig_vendors.any? %>
+                    <div class="list-group list-group-flush rounded overflow-hidden border border-secondary border-opacity-25">
+                      <% ig_vendors.each do |vendor| %>
+                        <% handle = vendor.ig_handle.delete_prefix("@") %>
+                        <a href="https://instagram.com/<%= handle %>"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="list-group-item list-group-item-action text-white border-secondary border-opacity-25 d-flex justify-content-center align-items-center py-2"
+                           style="background-color: var(--bg-surface-elevated);">
+                          <i class="bi bi-instagram me-2 text-warning"></i>@<%= handle %>
+                        </a>
+                      <% end %>
+                    </div>
+                  <% else %>
+                    <div class="text-center text-white-50 py-4">
+                      <i class="bi bi-shop fs-2 d-block mb-2 text-white-50"></i>
+                      <p class="mb-0 small">Vendor lineup will be posted soon.</p>
+                    </div>
+                  <% end %>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25 py-2 justify-content-between"
+                     style="background-color: var(--bg-navbar);">
+                  <% if event.allow_vendor_signup? %>
+                    <% if is_full %>
+                      <button type="button" class="btn btn-secondary btn-sm px-3" disabled aria-disabled="true">
+                        <i class="bi bi-slash-circle me-1"></i>Vendor Sign Up Full
+                      </button>
+                    <% else %>
+                      <%= link_to new_event_vendor_signup_path(event), class: "btn btn-primary btn-sm px-3" do %>
+                        <i class="bi bi-plus-circle me-1"></i>Vendor Sign Up
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                  <button type="button" class="btn btn-outline-light btn-sm px-3 ms-auto" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
     </div>
-    <div class='col-sm-12 col-md-3'>
-      <div class=' mt-4'>
-
-        <div class="card">
-          <%= image_tag('console.jpg', {class:'card-img-top', alt:'xbox one and playstation 5'}) %>
-
-          <div class="card-body">
-            <h3 class="card-title">Console Games</h3>
-            <p class="card-text">
-              <ol>
-                <li><span class='important'>2 </span> Xbox Series S with Game Pass </li>
-                <li><span class='important'>2 </span> PlayStation 5 with PS Plus Premium</li>
-                <li><span class='important'>1 </span> Arcade</li>
-              </ol>
-
-          
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class=' mt-4'>
-        <div class="card">
-          <%= image_tag('board_games.jpg', {class:'card-img-top', alt:'board games'}) %>
-          <div class="card-body">
-            <h3 class="card-title">Board Games</h3>
-          </div>
-        </div>
+  <% else %>
+    <div class="card shadow-sm border-0">
+      <div class="card-body text-center text-white-50 py-4 py-md-5 px-3">
+        <i class="bi bi-calendar-x fs-1 mb-2 d-block text-white-50"></i>
+        <p class="mb-0 small fs-sm-6">No upcoming events scheduled right now. Check back soon!</p>
       </div>
     </div>
-    <div class='col-sm-12 col-md-4'>
-      <div class=' mt-4'>
-        <div class="card">
-          <%= image_tag('boba.jpg', {class:'card-img-top', alt:'korea fresh fruit selection'}) %>
-          <div class="card-body">
-            <h3 class="card-title">Boba Tea & More</h3>
-            <%= link_to 'Check out menu', boba_tea_menu_path, class:'btn btn-danger' %>
-    
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-
-
+  <% end %>
 </div>
-
-
-
-
-

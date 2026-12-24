@@ -1,81 +1,236 @@
 @import "bootstrap";
 @import "font-awesome";
-@import url('https://fonts.googleapis.com/css2?family=Rubik+Dirt&display=swap');
-.dash{
-	h2, h3, h1{
-		color:white!important;
-	}
-  
+@import url("https://fonts.googleapis.com/css2?family=Rubik+Dirt&display=swap");
+
+:root {
+  --bg-page: #181a20;          /* balanced charcoal instead of near-black */
+  --bg-surface: #232732;       /* cards / panels */
+  --bg-surface-elevated: #2d3342;
+  --bg-navbar: #1b1f2b;
+  --text-main: #f1f3f6;
+  --text-muted: #b4bccb;
+  --accent-green: #6fb447;
+  --border-subtle: rgba(255, 255, 255, 0.12);
 }
-@media (max-width: 768px) {
-	#header img{
-		width:60%;
-	}
-	#header{
-		height:75vh!important;
-	}
-	#header .title{
-		font-size:2.5rem !important;
-	}
-	.title{
-		font-size:1.75rem !important;
-	}
+
+html,
+body {
+  height: 100%;
 }
-.notes{
-	color:#6FB447;
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Navbar */
+.navbar-custom {
+  background-color: var(--bg-navbar) !important;
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  z-index: 10;
+}
+
 .navbar-nav .nav-link.active {
-  color: #6FB447 !important;
+  color: var(--accent-green) !important;
 }
-#gallery{
-	img{
-		width:100%;
-	}
+
+/* Typography */
+.btn,
+.card-title,
+.subtitle,
+.nav-link,
+.important {
+  font-family: "Rubik Dirt", system-ui;
 }
-#expo{
-  img{
-    width:100%;
+
+.important {
+  font-size: 1.5rem;
+}
+
+.title {
+  font-family: "Rubik Dirt", system-ui;
+  font-size: 1.75rem;
+  color: var(--accent-green);
+  text-transform: uppercase;
+}
+
+.notes {
+  color: var(--accent-green);
+}
+
+.dash {
+  h1, h2, h3 {
+    color: #fff;
   }
 }
-#header{
-	background-image:url('mvc.jpg');
-	background-position: center;
-	background-size:cover;
-	height:100vh;
-	display: flex;
-	justify-content:center;
-	align-items: 	center;
-	text-align: center;
-	color: white;
+
+/* Cards & Content */
+.card {
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
 }
+
+.card-body {
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+}
+
+/* Keep light Bootstrap cards/modals readable when explicitly used */
+.card.bg-white .card-body,
+.modal-content.bg-dark .modal-body {
+  background-color: transparent;
+}
+
+#content img,
+#gallery img,
+#expo img,
+#menu img {
+  width: 100%;
+}
+
+#menu {
+  min-height: 100vh;
+}
+
+/* Hero Header (Mobile-First) */
+#header {
+  background-image: linear-gradient(rgba(18, 20, 28, 0.62), rgba(18, 20, 28, 0.72)), url("coa.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  min-height: 56svh;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #fff;
+
+  img {
+    width: 85%;
+    max-width: 280px;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .title {
+    font-size: 2.25rem;
+    line-height: 1.1;
+    color: #fff;
+  }
+}
+
+/* Collage / Showcase */
+#jwal {
+  margin-top: 5rem;
+}
+
+#jwalPage {
+  min-height: 100vh;
+}
+
+#jwal_row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.jwal_img {
+  width: 25%;
+  display: inline-block;
+  vertical-align: top;
+
+  img {
+    width: 100%;
+  }
+}
+
+#jimg1 {
+  transform: rotate(-15deg);
+  z-index: 1;
+}
+
+#jimg2 {
+  transform: rotate(18deg);
+  z-index: 1;
+}
+
+#jmidimg {
+  position: relative;
+  z-index: 3;
+}
+
+/* Sticky Mobile-First Footer */
+footer {
+  flex-shrink: 0;
+  margin-top: auto;
+  background-color: var(--bg-navbar);
+  border-top: 1px solid var(--border-subtle);
+  padding-bottom: env(safe-area-inset-bottom);
+
+  img {
+    width: 125px;
+  }
+
+  #subfooter img {
+    width: 64px;
+  }
+
+  .table tr,
+  .table td {
+    background-color: transparent !important;
+    color: var(--text-main) !important;
+    border: none !important;
+  }
+}
+
 .social-footer a {
   margin: 0 10px;
-  color: #555;
+  color: var(--text-muted);
   font-size: 24px;
-  transition: color 0.3s ease;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--accent-green);
+  }
 }
 
-.social-footer a:hover {
-  color: #007bff; /* or your brand color */
-}
-#content{
-	img{
-		width:100%;
-	}
-}
-#header img{
-	width:70%;
+/* Custom Calendar */
+.calendar {
+  max-width: 600px;
+  margin: 2rem auto;
 }
 
-#gallery{
-	img{
-		width:100%;
-	}
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
 }
-#header .title{
-	font-size:3.75rem;
-	color:white;
+
+.day-cell {
+  height: 100px;
+  border: 1px solid #dee2e6;
+  padding: 5px;
+  cursor: pointer;
+
+  &.today {
+    background-color: #e0f7fa;
+    border: 2px solid #0d6efd;
+  }
 }
+
+/* FullCalendar text wrapping */
 .fc-daygrid-event {
   white-space: normal !important;
   overflow-wrap: break-word;
@@ -84,196 +239,68 @@
   padding-left: 5px;
 }
 
-/* Optional: make sure the title and time align nicely */
 .fc-event-title,
 .fc-event-time {
   display: block;
 }
 
-.navbar-custom{
-	background-color: #070125!important;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1); /* subtle bottom border */
-  box-shadow: 0 4px 6px -4px rgba(0, 0, 0, 0.2); /* soft shadow below */
-  z-index: 10; /* ensures it sits above other content */
-
-}
-body{
-	background-color:#08010A!important;
-	height:auto;
-	color:white!important;
-}
-
-.calendar {
-  max-width: 600px;
-  margin: 2rem auto;
-}
-.calendar-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-.day-cell {
-  height: 100px;
-  border: 1px solid #dee2e6;
-  padding: 5px;
-  cursor: pointer;
-}
-.day-cell.today {
-  background-color: #e0f7fa;
-  border: 2px solid #0d6efd;
-}
-
-
-.card-body{
-	background-color:#070125;
-	color:white!important;
-}
-
-
-.card{
-	border:none!important;
-}
-
-#jwal{
-	margin-top:5rem;
-}
-#jwalPage{
-	min-height: 100vh;
-}
-#jwal_row{
-	display: flex;
-	justify-content: center;
-	align-items: center;
-}
-.jwal_img{
-
-	width:25%;
-	display:inline-block;
-	vertical-align: top;
-	img{
-		width:100%;
-	}
-}
-#jimg1{
-	transform: rotate(-15deg);
-	z-index: -9999;
-}
-#jimg2{
-	transform: rotate(18deg);
-	z-index: -9999;
-}
-#jmidimg{
-	z-index: 99999;
-	position:relative;
-}
-footer{
-	border-color:none!important;
-	img{
-		width:125px;
-	}
-	#subfooter{
-		img{
-			width:64px;
-		}
-	}
-}
-.btn{
-  font-family: "Rubik Dirt", system-ui;
-}
-.title{
-	font-family: "Rubik Dirt", system-ui;
-	font-size:2.75rem;
-	color:#6FB447;
-}
-
-.card-title, .subtitle, .nav-link{
-		font-family: "Rubik Dirt", system-ui;
-}
-
-#menu{
-	min-height: 100vh;
-}
-
-#menu img{
-	width:100%;
-}
-
-.important{
-	font-family: "Rubik Dirt", system-ui;
-	font-size:1.5rem;
-}
-
-footer .table tr, footer .table td{
-	background-color:transparent!important;
-	color:white!important;
-	border:none!important;
-}
-
-/* Layout */
-.event-calendar-row{
+/* Event Calendar Row & Pokédex Theme */
+.event-calendar-row {
   row-gap: 18px;
 }
 
-.vcs-image-card{
+.vcs-image-card {
   width: 100%;
   background: #fff;
   border: 3px solid #e00022;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
 }
 
-.vcs-image{
+.vcs-image {
   width: 100%;
   height: 100%;
-  min-height: 560px;
+  min-height: 340px;
   object-fit: cover;
 }
 
-@media (max-width: 991px){
-  .vcs-image{
-    min-height: 340px;
-  }
-}
-
-/* Card shells */
 .pokedex-calendar,
-.pokedex-upcoming{
+.pokedex-upcoming {
   width: 100%;
-  background: #ffffff;
-  border: 3px solid #e00022;             /* red frame */
+  background: #fff;
+  border: 3px solid #e00022;
   border-radius: 16px;
-  box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   overflow: hidden;
 }
 
-/* Header strip */
-.pokedex-header{
+.pokedex-header {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  background: #e00022;                    /* pokedex red */
+  background: #e00022;
   color: #fff;
   border-bottom: 3px solid #b3001b;
 }
 
-.pokedex-dot{
-  width: 14px; height: 14px;
-  background: #00d6ff;                    /* blue accent */
+.pokedex-dot {
+  width: 14px;
+  height: 14px;
+  background: #00d6ff;
   border: 2px solid #fff;
   border-radius: 999px;
   box-shadow: 0 0 0 2px #111;
 }
 
-.pokedex-title{
+.pokedex-title {
   font-weight: 800;
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
 
-.pokedex-badge{
+.pokedex-badge {
   margin-left: auto;
   background: #fff;
   color: #e00022;
@@ -283,118 +310,141 @@ footer .table tr, footer .table td{
   font-weight: 700;
 }
 
-/* FullCalendar container */
-#calendar{
+#calendar {
   padding: 12px;
 }
 
-/* FullCalendar theme overrides */
-.fc .fc-toolbar-title{
-  font-weight: 900;
-  color: #111;
+.fc {
+  .fc-toolbar-title {
+    font-weight: 900;
+    color: #111;
+  }
+
+  .fc-button {
+    background: #fff;
+    border: 2px solid #e00022;
+    color: #e00022;
+    border-radius: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+
+    &:hover {
+      filter: brightness(0.96);
+    }
+  }
+
+  .fc-button-primary:not(:disabled).fc-button-active {
+    background: #e00022;
+    border-color: #e00022;
+    color: #fff;
+  }
+
+  .fc-col-header-cell {
+    background: #fff6f6;
+    border-bottom: 2px solid #e00022;
+  }
+
+  .fc-col-header-cell-cushion {
+    color: #111;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+  }
+
+  .fc-daygrid-day {
+    border: 1px solid rgba(224, 0, 34, 0.35);
+  }
+
+  .fc-daygrid-day-number {
+    color: #111;
+    font-weight: 800;
+    padding: 6px;
+  }
+
+  .fc-event {
+    border: 2px solid #e00022;
+    background: #e00022;
+    color: #fff;
+    border-radius: 10px;
+    padding: 2px 6px;
+    box-shadow: 0 2px 0 #b3001b;
+
+    &:hover {
+      filter: brightness(1.05);
+    }
+  }
 }
 
-.fc .fc-button{
-  background: #fff;
-  border: 2px solid #e00022;
-  color: #e00022;
-  border-radius: 10px;
-  font-weight: 900;
-  text-transform: uppercase;
-}
-
-.fc .fc-button:hover{ filter: brightness(0.96); }
-.fc .fc-button-primary:not(:disabled).fc-button-active{
-  background: #e00022;
-  border-color: #e00022;
-  color: #fff;
-}
-
-.fc .fc-col-header-cell{
-  background: #fff6f6;                    /* faint pink */
-  border-bottom: 2px solid #e00022;
-}
-
-.fc .fc-col-header-cell-cushion{
-  color: #111;
-  font-weight: 900;
-  text-transform: uppercase;
-  font-size: 0.85rem;
-}
-
-.fc .fc-daygrid-day{
-  border: 1px solid rgba(224,0,34,0.35);  /* red grid lines */
-}
-
-.fc .fc-daygrid-day-number{
-  color: #111;
-  font-weight: 800;
-  padding: 6px;
-}
-
-/* Event pill look */
-.fc .fc-event{
-  border: 2px solid #e00022;
-  background: #e00022;
-  color: #fff;
-  border-radius: 10px;
-  padding: 2px 6px;
-  box-shadow: 0 2px 0 #b3001b;
-}
-
-.fc .fc-event:hover{ filter: brightness(1.05); }
-
-/* Upcoming panel */
-.pokedex-upcoming-header{
+.pokedex-upcoming-header {
   padding: 12px 14px;
   background: #fff6f6;
   border-bottom: 2px solid #e00022;
 }
 
-.pokedex-upcoming-title{
+.pokedex-upcoming-title {
   font-weight: 900;
   color: #111;
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
 
-.upcoming-list{
+.upcoming-list {
   padding: 12px 12px 14px;
 }
 
-.upcoming-item{
+.upcoming-item {
   width: 100%;
   text-align: left;
   background: #fff;
   border: 2px solid #e00022;
-  border-left: 10px solid #e00022;        /* red “pokedex” stripe */
+  border-left: 10px solid #e00022;
   border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 10px;
   cursor: pointer;
   box-shadow: 0 3px 0 #b3001b;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
 }
 
-.upcoming-item:hover{ transform: translateY(-1px); }
-.upcoming-item-title{ font-weight: 900; color: #111; }
-.upcoming-item-meta{ opacity: 0.85; font-weight: 700; color: #111; font-size: 0.9rem; }
-.upcoming-empty{ padding: 10px; font-weight: 800; color: #111; }
+.upcoming-item-title {
+  font-weight: 900;
+  color: #111;
+}
 
-/* Modal */
-.event-modal.hidden{ display: none; }
-.event-modal{
+.upcoming-item-meta {
+  opacity: 0.85;
+  font-weight: 700;
+  color: #111;
+  font-size: 0.9rem;
+}
+
+.upcoming-empty {
+  padding: 10px;
+  font-weight: 800;
+  color: #111;
+}
+
+/* Custom Event Modal */
+.event-modal.hidden {
+  display: none;
+}
+
+.event-modal {
   position: fixed;
   inset: 0;
   z-index: 9999;
 }
 
-.event-modal-backdrop{
+.event-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0,0,0,0.6);
+  background: rgba(0, 0, 0, 0.55);
 }
 
-.event-modal-card{
+.event-modal-card {
   position: relative;
   margin: 8vh auto;
   max-width: 680px;
@@ -403,10 +453,10 @@ footer .table tr, footer .table td{
   border: 3px solid #e00022;
   border-radius: 16px;
   padding: 16px 16px 14px;
-  box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
 }
 
-.event-modal-close{
+.event-modal-close {
   position: absolute;
   right: 12px;
   top: 10px;
@@ -419,28 +469,62 @@ footer .table tr, footer .table td{
   cursor: pointer;
 }
 
-.modal-title{
+.modal-title {
   margin: 4px 0 10px;
   color: #111;
-  font-weight: 1000;
-  letter-spacing: 0.2px;
+  font-weight: 900;
 }
 
-.modal-meta{
-  border-top: 2px dashed rgba(224,0,34,0.35);
-  border-bottom: 2px dashed rgba(224,0,34,0.35);
+.modal-meta {
+  border-top: 2px dashed rgba(224, 0, 34, 0.35);
+  border-bottom: 2px dashed rgba(224, 0, 34, 0.35);
   padding: 10px 0;
   margin-bottom: 12px;
 }
 
-.modal-row{
+.modal-row {
   color: #111;
   font-weight: 800;
   margin: 4px 0;
 }
 
-.modal-desc{
+.modal-desc {
   color: #111;
   white-space: pre-wrap;
   font-weight: 700;
+}
+
+/* Tablet & Desktop Overrides */
+@media (min-width: 768px) {
+  .title {
+    font-size: 2.75rem;
+  }
+
+  #header {
+    min-height: 70vh;
+    padding: 3rem 2rem;
+
+    img {
+      width: 70%;
+      max-width: 520px;
+    }
+
+    .title {
+      font-size: 3.5rem;
+    }
+  }
+}
+
+@media (min-width: 992px) {
+  .vcs-image {
+    min-height: 560px;
+  }
+
+  #header {
+    min-height: 75vh;
+
+    .title {
+      font-size: 3.75rem;
+    }
+  }
 }

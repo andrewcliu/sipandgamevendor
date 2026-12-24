@@ -1,0 +1,11 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  attendee: one
+  event: one
+  checked_in_at: 2026-12-21 20:29:21
+
+two:
+  attendee: two
+  event: two
+  checked_in_at: 2026-12-21 20:29:21

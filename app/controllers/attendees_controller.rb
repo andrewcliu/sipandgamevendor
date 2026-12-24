@@ -1,0 +1,77 @@
+class AttendeesController < ApplicationController
+  before_action :require_attendee_owner, only: [:edit, :update, :edit_pin, :update_pin]
+  def index
+    @attendees = Attendee.includes(:events)
+                         .left_joins(:check_ins)
+                         .select("attendees.*, COUNT(check_ins.id) AS check_ins_count")
+                         .group("attendees.id")
+                         .order("check_ins_count DESC, attendees.username ASC")
+  end
+  def show
+    @attendee = Attendee.find(params[:id])
+    @check_ins = @attendee.check_ins.includes(:event).order(checked_in_at: :desc)
+  end
+
+  def new
+    @attendee = Attendee.new
+  end
+
+  def create
+    @attendee = Attendee.new(attendee_params)
+    if @attendee.save
+      session[:attendee_id] = @attendee.id
+      redirect_to @attendee, notice: "Account created."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit
+  end
+
+  def update
+    # Profile edits (username, ig_handle, email) never overwrite the PIN
+    if @attendee.update(profile_params)
+      redirect_to @attendee, notice: "Profile updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def edit_pin
+  end
+
+  def update_pin
+    unless @attendee.authenticate_pin(params[:current_pin].to_s)
+      flash.now[:alert] = "Current PIN is incorrect."
+      return render :edit_pin, status: :unprocessable_entity
+    end
+
+    if @attendee.update(pin_params)
+      redirect_to @attendee, notice: "PIN updated."
+    else
+      render :edit_pin, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def require_attendee_owner
+    @attendee = Attendee.find(params[:id])
+    return if current_user.present? || current_attendee&.id == @attendee.id
+
+    redirect_to new_attendee_session_path, alert: "Please log in first."
+  end
+
+  def attendee_params
+    params.require(:attendee).permit(:username, :ig_handle, :email, :pin, :pin_confirmation)
+  end
+
+  def profile_params
+    params.require(:attendee).permit(:username, :ig_handle, :email)
+  end
+
+  def pin_params
+    params.require(:attendee).permit(:pin, :pin_confirmation)
+  end
+end

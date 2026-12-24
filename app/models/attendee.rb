@@ -1,0 +1,30 @@
+class Attendee < ApplicationRecord
+  has_secure_password :pin # Lets you use attendee.pin= and attendee.authenticate_pin(...)
+
+  has_many :check_ins, dependent: :destroy
+  has_many :events, through: :check_ins
+
+  before_validation :normalize_fields
+
+  validates :username, presence: true, uniqueness: { case_sensitive: false }
+  validates :pin, format: { with: /\A\d{4,6}\z/, message: "must be 4 to 6 digits" }, if: -> { pin.present? }
+  validate :ig_handle_or_email_present
+
+  generates_token_for :pin_reset, expires_in: 15.minutes do
+    pin_digest&.last(10)
+  end
+
+  private
+
+  def normalize_fields
+    self.username = username&.strip&.downcase
+    self.email = email&.strip&.downcase.presence
+    self.ig_handle = ig_handle&.strip&.delete_prefix("@")&.downcase.presence
+  end
+
+  def ig_handle_or_email_present
+    if ig_handle.blank? && email.blank?
+      errors.add(:base, "Please provide an Instagram handle or email")
+    end
+  end
+end
