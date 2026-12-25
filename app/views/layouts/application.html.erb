@@ -129,7 +129,7 @@
                 </li>
 
                 <li class="nav-item">
-                  <%= link_to 'VENDOR LOGIN', new_vendor_session_path, class: "nav-link #{'active' if current_page?(new_vendor_session_path)}" %>
+                  <%= link_to 'VENDOR LOGIN', "#", class: "nav-link #{'active' if current_page?(new_vendor_session_path)}", style:'color:#888;' %>
                 </li>
 
                 <li class="nav-item">
@@ -213,7 +213,7 @@
                   <%= link_to "Attendee Login", new_attendee_session_path, class: "text-light text-decoration-none" %>
                 </li>
                 <li class="mb-2">
-                  <%= link_to "Vendor Login", new_vendor_session_path, class: "text-light text-decoration-none" %>
+                  <%= link_to "Vendor Login", '#', class: "text-decoration-none", style:'color:#888;' %>
                 </li>
                 <li class="mb-2">
                   <%= link_to "Attendee Register", new_attendee_path, class: "text-warning text-decoration-none" %>
