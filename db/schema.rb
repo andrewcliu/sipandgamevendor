@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_23_211546) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_25_071445) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -80,6 +80,14 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_23_211546) do
     t.decimal "price"
     t.boolean "received_payment"
     t.decimal "deposit_paid", precision: 8, scale: 2, default: "0.0"
+    t.string "pin_digest"
+    t.string "card_games"
+    t.string "website_url"
+    t.string "facebook_url"
+    t.string "tiktok_handle"
+    t.string "public_email"
+    t.string "public_phone"
+    t.boolean "show_on_directory", default: false, null: false
     t.index ["event_id", "ig_handle"], name: "index_vendors_on_event_id_and_ig_handle", unique: true
     t.index ["event_id"], name: "index_vendors_on_event_id"
   end

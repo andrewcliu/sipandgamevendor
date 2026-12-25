@@ -1,0 +1,35 @@
+<div class="row justify-content-center py-4">
+  <div class="col-12 col-md-6 col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-dark text-white py-3">
+        <h1 class="h5 mb-0">
+          <i class="bi bi-shield-lock me-2 text-warning"></i>
+          Set Login PIN for @<%= @vendor.ig_handle %>
+        </h1>
+      </div>
+
+      <div class="card-body p-4">
+        <%= form_with model: @vendor, url: update_pin_vendor_path(@vendor), method: :patch, local: true do |f| %>
+          <div class="mb-3">
+            <%= f.label :pin, "New 4–6 Digit PIN", class: "form-label fw-bold" %>
+            <%= f.password_field :pin,
+                  class: "form-control",
+                  inputmode: "numeric",
+                  minlength: 4,
+                  maxlength: 6,
+                  autocomplete: "new-password",
+                  required: true %>
+            <div class="form-text">
+              Updates the PIN across all event records for <strong>@<%= @vendor.ig_handle %></strong>.
+            </div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <%= f.submit "Save PIN", class: "btn btn-success fw-bold" %>
+            <%= link_to "Cancel", vendors_path, class: "btn btn-outline-secondary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

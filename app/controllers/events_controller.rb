@@ -1,5 +1,5 @@
 class EventsController < ApplicationController
-  before_action :require_user, except: [:show]
+  before_action :require_user
   before_action :require_admin, only: [:new, :create, :edit, :update, :destroy]
   before_action :set_event, only: [:edit, :update, :destroy]
 
@@ -9,6 +9,7 @@ class EventsController < ApplicationController
       redirect_to dashboard_path, alert: "You don't have access to this event."
     end
   end
+
   def new
     @event = Event.new
   end
@@ -45,6 +46,7 @@ class EventsController < ApplicationController
   def set_event
     @event = Event.find(params[:id])
   end
+
   def event_params
     params.require(:event).permit(
       :date, :title, :location, :notes, :checkin_code,

@@ -9,9 +9,42 @@ class Vendor < ApplicationRecord
     scope: :event_id, 
     message: "is already registered for this event" 
   }
+  has_secure_password :pin, validations: false
+  before_validation :normalize_ig_handle
+  validates :pin,
+            length: { in: 4..6 },
+            format: { with: /\A\d+\z/, message: "must be 4–6 digits" },
+            allow_nil: true
 
+# Blocks login if no PIN has been set yet
+  def authenticate_pin(candidate_pin)
+    return false if pin_digest.blank? || candidate_pin.blank?
+
+    authenticate_pin_digest = BCrypt::Password.new(pin_digest)
+    authenticate_pin_digest == candidate_pin.to_s
+  rescue BCrypt::Errors::InvalidHash
+    false
+  end
+  CARD_GAME_OPTIONS = [
+    "Pokémon",
+    "One Piece",
+    "Gundam",
+    "Magic: The Gathering",
+    "Riftbound",
+    "Naruto"
+  ].freeze
+
+  def card_games_list
+    card_games.to_s.split(",").map(&:strip).reject(&:blank?)
+  end
+  def pin_set?
+    pin_digest.present?
+  end
 
   private
+  def normalize_ig_handle
+    self.ig_handle = ig_handle.to_s.strip.delete_prefix("@").downcase.presence
+  end
   def event_has_vendor_capacity
     return unless event&.vendor_capacity_reached?
 

@@ -1,5 +1,11 @@
 Rails.application.routes.draw do
-  resources :vendors
+  resources :vendors do
+    member do
+      get :edit_pin
+      patch :update_pin
+    end
+  end
+  resource :vendor_session, only: [:new, :create, :destroy]
   resources :sponsors
   resources :events do
     resources :vendor_signups, only: [:new, :create]
@@ -20,6 +26,10 @@ Rails.application.routes.draw do
   # Optional: self-service "Forgot PIN" via email/username
   resource :pin_reset, only: [:new, :create, :edit, :update]
 
+
+# Standalone vendor self-service profile (not tied to an event)
+  get   "vendor/profile/edit", to: "vendors#edit_profile",   as: :edit_vendor_profile
+  patch "vendor/profile",      to: "vendors#update_profile", as: :vendor_profile
   get "sessions/new"
   get "sessions/create"
   get "sessions/destroy"
