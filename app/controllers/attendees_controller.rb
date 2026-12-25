@@ -1,5 +1,7 @@
 class AttendeesController < ApplicationController
-  before_action :require_attendee_owner, only: [:edit, :update, :edit_pin, :update_pin]
+  before_action :require_admin, only: [:index]
+  before_action :require_attendee_owner, only: [:show, :edit, :update, :edit_pin, :update_pin]
+
   def index
     @attendees = Attendee.includes(:events)
                          .left_joins(:check_ins)
@@ -7,8 +9,8 @@ class AttendeesController < ApplicationController
                          .group("attendees.id")
                          .order("check_ins_count DESC, attendees.username ASC")
   end
+
   def show
-    @attendee = Attendee.find(params[:id])
     @check_ins = @attendee.check_ins.includes(:event).order(checked_in_at: :desc)
   end
 
@@ -56,11 +58,25 @@ class AttendeesController < ApplicationController
 
   private
 
+  def require_admin
+    return if current_user.present?
+
+    if current_attendee.present?
+      redirect_to current_attendee, alert: "You can only view your own profile."
+    else
+      redirect_to new_attendee_session_path, alert: "Please log in first."
+    end
+  end
+
   def require_attendee_owner
     @attendee = Attendee.find(params[:id])
     return if current_user.present? || current_attendee&.id == @attendee.id
 
-    redirect_to new_attendee_session_path, alert: "Please log in first."
+    if current_attendee.present?
+      redirect_to current_attendee, alert: "You can only view your own profile."
+    else
+      redirect_to new_attendee_session_path, alert: "Please log in first."
+    end
   end
 
   def attendee_params
