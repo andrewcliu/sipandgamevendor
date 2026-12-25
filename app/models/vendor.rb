@@ -38,9 +38,9 @@ class Vendor < ApplicationRecord
     card_games.to_s.split(",").map(&:strip).reject(&:blank?)
   end
   def pin_set?
-    pin_digest.present?
+    (respond_to?(:pin_digest) && pin_digest.present?) ||
+      (respond_to?(:pin) && pin.present?)
   end
-
   private
   def normalize_ig_handle
     self.ig_handle = ig_handle.to_s.strip.delete_prefix("@").downcase.presence
