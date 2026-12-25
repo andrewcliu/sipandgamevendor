@@ -1,5 +1,5 @@
 class AttendeesController < ApplicationController
-  before_action :require_admin, only: [:index]
+  before_action :require_admin, only: [:index, :destroy]
   before_action :require_attendee_owner, only: [:show, :edit, :update, :edit_pin, :update_pin]
 
   def index
@@ -30,7 +30,11 @@ class AttendeesController < ApplicationController
 
   def edit
   end
-
+  def destroy
+    @attendee = Attendee.find(params[:id])
+    @attendee.destroy
+    redirect_to attendees_path, notice: "Attendee deleted."
+  end
   def update
     # Profile edits (username, ig_handle, email) never overwrite the PIN
     if @attendee.update(profile_params)

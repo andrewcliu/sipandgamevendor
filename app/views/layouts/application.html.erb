@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
 
-    <% unless Rails.env.development? || Rails.env.test? %>
+    <% unless Rails.env.development? || Rails.env.test? || logged_in? %>
 
       <!-- Google tag (gtag.js) -->
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-97WGCFJR9E"></script>
