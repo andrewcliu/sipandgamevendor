@@ -28,7 +28,11 @@ class Vendor < ApplicationRecord
     "Gundam",
     "Magic: The Gathering",
     "Riftbound",
-    "Naruto"
+    "Naruto",
+    "Yu-Gi-Oh!",
+    "Lorcana",
+    "Digimon",
+    "Sports"
   ].freeze
 
   PACIFIC_MAX_RATE           = 80.0
