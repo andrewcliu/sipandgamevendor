@@ -1,5 +1,8 @@
 Rails.application.routes.draw do
   resources :vendors do
+    collection do
+      get :directory
+    end
     member do
       get :edit_pin
       patch :update_pin

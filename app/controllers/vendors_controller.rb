@@ -1,6 +1,6 @@
 class VendorsController < ApplicationController
-  before_action :require_user, except: [:show, :edit_profile, :update_profile]
-  before_action :require_admin, except: [:new, :create, :show, :edit_profile, :update_profile]
+  before_action :require_user, except: [:show, :edit_profile, :update_profile, :directory]
+  before_action :require_admin, except: [:new, :create, :show, :edit_profile, :update_profile, :directory]
   before_action :require_vendor_owner_or_admin, only: [:show]
   before_action :require_vendor_login, only: [:edit_profile, :update_profile]
   before_action :set_event, only: [:new, :create]
@@ -52,28 +52,56 @@ class VendorsController < ApplicationController
                         [@vendor]
                       end
 
-    # Most common price paid at Pacific Lighthouse (excluding community / free trade night shows)
-    pacific_paid_prices = @vendor_history.select do |reg|
-      next false unless reg.event && reg.price.to_f > 0
+    qualifying_pacific = @vendor_history.select { |reg| Vendor.qualifying_pacific_show?(reg) }
+    @pacific_show_count = qualifying_pacific.size
 
-      location = reg.event.location.to_s.downcase
-      title    = reg.event.title.to_s.downcase
+    is_founding = Vendor.pacific_lighthouse_founding?(@vendor_history)
+    @pacific_base_rate = if qualifying_pacific.any?
+                           is_founding ? Vendor::PACIFIC_FOUNDING_MAX : Vendor::PACIFIC_MAX_RATE
+                         end
 
-      location.include?("pacific") &&
-        !title.include?("community") &&
-        !title.include?("free trade") &&
-        !title.include?("trade night")
-    end.map { |reg| reg.price.to_f }
+    @pacific_common_price = Vendor.effective_pacific_rate(@pacific_base_rate, @pacific_show_count)
 
-    @pacific_common_price = if pacific_paid_prices.any?
-                              pacific_paid_prices.tally.max_by { |price, count| [count, price] }.first
-                            end
+    @shows_until_next_drop = if is_founding
+                               nil
+                             elsif @pacific_show_count < 5
+                               5 - @pacific_show_count
+                             elsif @pacific_show_count < 10
+                               10 - @pacific_show_count
+                             elsif @pacific_show_count < 15
+                               15 - @pacific_show_count
+                             end
   end
 
   def edit_pin
     @vendor = Vendor.find(params[:id])
   end
+  def directory
+    opted_in = Vendor.includes(:event)
+                     .where(show_on_directory: true)
+                     .where("TRIM(ig_handle) != '' AND ig_handle IS NOT NULL")
+                     .joins(:event)
+                     .order("events.date DESC")
 
+    @directory_vendors = opted_in.group_by { |v| v.ig_handle.strip.downcase }
+                                 .map do |_handle, regs|
+                                   latest = regs.first
+                                   {
+                                     vendor: latest,
+                                     show_count: regs.size,
+                                     upcoming_event: regs.select { |r| r.event.date && r.event.date >= Date.today }
+                                                         .min_by { |r| r.event.date }&.event
+                                   }
+                                 end
+                                 .sort_by { |entry| -entry[:show_count] }
+
+    @selected_game = params[:game].to_s.strip
+    if @selected_game.present?
+      @directory_vendors.select! do |entry|
+        entry[:vendor].card_games_list.any? { |g| g.casecmp?(@selected_game) }
+      end
+    end
+  end
   def update_pin
     @vendor = Vendor.find(params[:id])
     new_pin = params.dig(:vendor, :pin).to_s.strip
@@ -110,6 +138,24 @@ class VendorsController < ApplicationController
       @vendor.name = @vendor.name&.strip&.downcase
       @vendor.ig_handle = @vendor.ig_handle&.strip&.downcase
       @vendor.self_signup = !current_user&.admin?
+
+      # Autopopulate Pacific Lighthouse tier price (if blank or self-signup)
+      if @vendor.ig_handle.present?
+        if @vendor.price.blank? || @vendor.self_signup?
+          tier_price = Vendor.calculated_pacific_price_for(@vendor.ig_handle, @event)
+          @vendor.price = tier_price if tier_price.present?
+        end
+
+        # Autopopulate existing profile fields from their latest record
+        previous = Vendor.where("LOWER(ig_handle) = ?", @vendor.ig_handle)
+                         .order(created_at: :desc)
+                         .first
+        if previous
+          PROFILE_FIELD_KEYS.each do |field|
+            @vendor[field] = previous[field] if @vendor[field].blank?
+          end
+        end
+      end
 
       if @vendor.save
         redirect_to event_path(@vendor.event), notice: "Vendor was successfully added."
@@ -185,13 +231,14 @@ class VendorsController < ApplicationController
 
   def load_pacific_vendors
     @pacific_vendors = Vendor.joins(:event)
-                             .where("LOWER(events.location) LIKE ?", "%pacific%")
+                             .where("LOWER(events.location) LIKE ?", "%lighthouse%")
                              .select("DISTINCT ON (vendors.ig_handle) vendors.*")
                              .order("vendors.ig_handle, vendors.price ASC")
   end
 
   def normalized_profile_params
     permitted = params.require(:vendor).permit(
+      :name,
       :website_url,
       :facebook_url,
       :tiktok_handle,
@@ -201,11 +248,13 @@ class VendorsController < ApplicationController
       card_games: []
     )
 
+    permitted[:name] = permitted[:name].to_s.strip.presence if permitted.key?(:name)
     permitted[:card_games] = Array(permitted[:card_games]).reject(&:blank?).join(", ")
     permitted
   end
 
   PROFILE_FIELD_KEYS = %i[
+    name
     card_games
     website_url
     facebook_url

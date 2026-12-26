@@ -64,7 +64,17 @@
               <span class="text-white-50 fs-4">—</span>
             <% end %>
           </div>
-          <div class="text-white-50 small mt-1">Per show (excl. community)</div>
+          <div class="text-white-50 small mt-1">
+            <% if @pacific_base_rate && @pacific_base_rate <= Vendor::PACIFIC_FLOOR_RATE %>
+              Founding rate (<%= @pacific_show_count %> shows)
+            <% elsif @shows_until_next_drop %>
+              <%= @pacific_show_count %> shows · <%= @shows_until_next_drop %> to -$5
+            <% elsif @pacific_common_price %>
+              $65 floor reached (<%= @pacific_show_count %> shows)
+            <% else %>
+              Per show (excl. community)
+            <% end %>
+          </div>
         </div>
       </div>
     </div>

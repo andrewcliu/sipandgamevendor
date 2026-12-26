@@ -1,0 +1,169 @@
+<div class="py-4 text-light">
+  <div class="text-center mb-4">
+    <h2 class="title text-white mb-2">
+      <i class="fa-solid fa-store text-warning me-2"></i>Vendor Directory
+    </h2>
+    <p class="text-white-50 mb-0">
+      Connect with Sip &amp; Game vendors across our Bay Area &amp; Sacramento shows.
+    </p>
+  </div>
+
+  <!-- Search & Game Filters -->
+  <div class="card bg-dark border border-secondary shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row g-3 align-items-center">
+        <div class="col-12 col-md-5">
+          <div class="input-group">
+            <span class="input-group-text bg-black border-secondary text-warning">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text"
+                   id="vendorDirectorySearch"
+                   class="form-control bg-black text-white border-secondary"
+                   placeholder="Search by vendor name or @instagram...">
+          </div>
+        </div>
+
+        <div class="col-12 col-md-7">
+          <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+            <%= link_to "All Games",
+                  directory_vendors_path,
+                  class: "btn btn-sm #{@selected_game.blank? ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary text-light'}" %>
+
+            <% Vendor::CARD_GAME_OPTIONS.each do |game| %>
+              <%= link_to game,
+                    directory_vendors_path(game: game),
+                    class: "btn btn-sm #{@selected_game.casecmp?(game) ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary text-light'}" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendor Cards Grid -->
+  <% if @directory_vendors.any? %>
+    <div class="row g-3" id="vendorDirectoryGrid">
+      <% @directory_vendors.each do |entry| %>
+        <% vendor = entry[:vendor] %>
+        <% search_text = "#{vendor.name} #{vendor.ig_handle} #{vendor.card_games}".downcase %>
+
+        <div class="col-12 col-md-6 col-lg-4 vendor-directory-card" data-search="<%= search_text %>">
+          <div class="card bg-dark text-white border border-secondary shadow-sm h-100">
+            <div class="card-body d-flex flex-column">
+              <!-- Header -->
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <h5 class="card-title text-white fw-bold mb-1">
+                    <%= vendor.name&.titleize || "@#{vendor.ig_handle}" %>
+                  </h5>
+                  <% if vendor.ig_handle.present? %>
+                    <a href="https://instagram.com/<%= vendor.ig_handle %>"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="text-warning text-decoration-none font-monospace small">
+                      <i class="fa-brands fa-instagram me-1"></i>@<%= vendor.ig_handle %>
+                    </a>
+                  <% end %>
+                </div>
+
+                <span class="badge bg-secondary text-white">
+                  <%= pluralize(entry[:show_count], "Show") %>
+                </span>
+              </div>
+
+              <!-- Card Games -->
+              <% if vendor.card_games_list.any? %>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                  <% vendor.card_games_list.each do |game| %>
+                    <span class="badge bg-warning text-dark"><%= game %></span>
+                  <% end %>
+                </div>
+              <% end %>
+
+              <!-- Next Upcoming Show -->
+              <% if entry[:upcoming_event].present? %>
+                <div class="small text-info mb-3">
+                  <i class="fa-solid fa-calendar-day me-1"></i>
+                  Next: <strong><%= entry[:upcoming_event].title %></strong>
+                  (<%= entry[:upcoming_event].date&.strftime("%b %-d") %>)
+                </div>
+              <% end %>
+
+              <!-- Contact & Links -->
+              <div class="mt-auto pt-2 border-top border-secondary d-flex flex-wrap gap-3 small">
+                <% if vendor.website_url.present? %>
+                  <% safe_website = vendor.website_url.match?(/\Ahttps?:\/\//i) ? vendor.website_url : "https://#{vendor.website_url}" %>
+                  <a href="<%= safe_website %>" target="_blank" rel="noopener noreferrer" class="text-info text-decoration-none">
+                    <i class="fa-solid fa-globe me-1"></i>Website
+                  </a>
+                <% end %>
+
+                <% if vendor.tiktok_handle.present? %>
+                  <a href="https://tiktok.com/@<%= vendor.tiktok_handle.delete_prefix('@') %>" target="_blank" rel="noopener noreferrer" class="text-info text-decoration-none">
+                    <i class="fa-brands fa-tiktok me-1"></i>TikTok
+                  </a>
+                <% end %>
+
+                <% if vendor.facebook_url.present? %>
+                  <% safe_facebook = vendor.facebook_url.match?(/\Ahttps?:\/\//i) ? vendor.facebook_url : "https://#{vendor.facebook_url}" %>
+                  <a href="<%= safe_facebook %>" target="_blank" rel="noopener noreferrer" class="text-info text-decoration-none">
+                    <i class="fa-brands fa-facebook me-1"></i>Facebook
+                  </a>
+                <% end %>
+
+                <% if vendor.public_email.present? %>
+                  <a href="mailto:<%= vendor.public_email %>" class="text-light text-decoration-none">
+                    <i class="fa-solid fa-envelope me-1 text-warning"></i>Email
+                  </a>
+                <% end %>
+
+                <% if vendor.public_phone.present? %>
+                  <a href="tel:<%= vendor.public_phone.gsub(/\D/, '') %>" class="text-light text-decoration-none">
+                    <i class="fa-solid fa-phone me-1 text-warning"></i>Call
+                  </a>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div id="vendorNoResults" class="text-center text-white-50 py-5 d-none">
+      No vendors matched your search.
+    </div>
+  <% else %>
+    <div class="card bg-dark border border-secondary text-center py-5">
+      <div class="card-body">
+        <p class="text-white-50 mb-0">
+          No vendors have opted into the public directory for this filter yet.
+        </p>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const input = document.getElementById("vendorDirectorySearch");
+    const cards = document.querySelectorAll(".vendor-directory-card");
+    const emptyMsg = document.getElementById("vendorNoResults");
+    if (!input) return;
+
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const match = card.dataset.search.includes(q);
+        card.classList.toggle("d-none", !match);
+        if (match) visible++;
+      });
+
+      if (emptyMsg) {
+        emptyMsg.classList.toggle("d-none", visible > 0);
+      }
+    });
+  });
+</script>

@@ -1,7 +1,6 @@
 class StaticController < ApplicationController
   before_action :require_user, only: [:dashboard] 
   def index
-    redirect_to dashboard_path if logged_in?
     @events = Event.where("date >= ?", Date.current-1.day).order(date: :asc)
   end
   def boba_tea_menu

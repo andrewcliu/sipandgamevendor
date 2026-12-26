@@ -31,6 +31,14 @@
       <title><%= content_for(:title) || "Upcoming TCG Card Shows & Events | Sip and Game" %></title>
       <meta name="description" content="Browse upcoming Sip and Game Expo trading card shows and pop-ups across Alameda, the Bay Area, and Sacramento. Free admission, free parking, and community giveaways.">
       <meta name="keywords" content="upcoming card shows Bay Area, Alameda card show schedule, Sacramento card shows, Pokemon TCG events near me, free admission card show, Sip and Game Expo, vendor tables Bay Area">
+    <% elsif controller_name == 'vendors' && params[:action] == 'directory' %>
+      <title><%= content_for(:title) || "TCG Vendor Directory | Sip and Game" %></title>
+      <meta name="description" content="Explore the Sip and Game vendor directory featuring Pokémon, One Piece, Gundam, Magic: The Gathering, Riftbound, and Naruto sellers across our Bay Area and Sacramento card shows.">
+      <meta name="keywords" content="TCG vendor directory, Sip and Game vendors, Bay Area card show vendors, Alameda card show vendors, Sacramento TCG vendors, Pokemon card sellers Bay Area, One Piece TCG vendors, Magic The Gathering vendors">
+    <% elsif controller_name == 'vendor_sessions' %>
+      <title><%= content_for(:title) || "Vendor Login & Portal | Sip and Game" %></title>
+      <meta name="description" content="Sign in to the Sip and Game vendor portal to view your show history, manage your table profile, and appear in our public Bay Area and Sacramento vendor directory.">
+      <meta name="keywords" content="Sip and Game vendor login, vendor portal, card show vendor sign in, TCG vendor tables, Sip and Game Expo vendors">
     <% elsif controller_name == 'attendee_sessions' || (controller_name == 'attendees' && params[:action] == 'new') %>
       <title><%= content_for(:title) || "Attendee Check-In & Login | Sip and Game" %></title>
       <meta name="description" content="Sign in or register for Sip and Game event check-ins to track your attendance, earn monthly top-attendee perks, and enter monthly giveaways.">
@@ -92,6 +100,10 @@
               </li>
 
               <li class="nav-item">
+                <%= link_to 'VENDORS', directory_vendors_path, class: "nav-link #{'active' if current_page?(directory_vendors_path)}" %>
+              </li>
+
+              <li class="nav-item">
                 <%= link_to 'GALLERY', gallery_path, class: "nav-link #{'active' if current_page?(gallery_path)}" %>
               </li>
 
@@ -117,7 +129,7 @@
                 </li>
               <% elsif vendor_logged_in? %>
                 <li class="nav-item">
-                  <%= link_to "MY TABLES", vendor_path(current_vendor), class: "nav-link #{'active' if current_page?(vendor_path(current_vendor))}" %>
+                  <%= link_to "MY PROFILE", vendor_path(current_vendor), class: "nav-link #{'active' if current_page?(vendor_path(current_vendor))}" %>
                 </li>
 
                 <li class="nav-item">
@@ -129,7 +141,7 @@
                 </li>
 
                 <li class="nav-item">
-                  <%= link_to 'VENDOR LOGIN', "#", class: "nav-link #{'active' if current_page?(new_vendor_session_path)}", style:'color:#888;' %>
+                  <%= link_to 'VENDOR LOGIN', new_vendor_session_path, class: "nav-link #{'active' if current_page?(new_vendor_session_path)}" %>
                 </li>
 
                 <li class="nav-item">
@@ -189,6 +201,9 @@
                 <%= link_to "TCG Locations", tcg_locations_path, class: "text-light text-decoration-none" %>
               </li>
               <li class="mb-2">
+                <%= link_to "Vendors", directory_vendors_path, class: "text-light text-decoration-none" %>
+              </li>
+              <li class="mb-2">
                 <a href="/gallery" class="text-light text-decoration-none">Gallery</a>
               </li>
               <li class="mb-2">
@@ -213,7 +228,7 @@
                   <%= link_to "Attendee Login", new_attendee_session_path, class: "text-light text-decoration-none" %>
                 </li>
                 <li class="mb-2">
-                  <%= link_to "Vendor Login", '#', class: "text-decoration-none", style:'color:#888;' %>
+                  <%= link_to "Vendor Login", new_vendor_session_path, class: "text-light text-decoration-none" %>
                 </li>
                 <li class="mb-2">
                   <%= link_to "Attendee Register", new_attendee_path, class: "text-warning text-decoration-none" %>
