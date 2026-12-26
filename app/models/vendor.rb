@@ -32,7 +32,9 @@ class Vendor < ApplicationRecord
     "Yu-Gi-Oh!",
     "Lorcana",
     "Digimon",
-    "Sports"
+    "Sports",
+    "Union Arena",
+    "Weiss Schwarz"
   ].freeze
 
   PACIFIC_MAX_RATE           = 80.0
