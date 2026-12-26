@@ -58,7 +58,12 @@ class StaticController < ApplicationController
   end
   def dashboard
     base_events = current_user&.admin? ? Event.all : Event.where(show_to_non_admins: true)
-    @events = base_events.where("date >= ?", Date.current).order(date: :asc)
-    @past_events = base_events.where("date < ?", Date.current).order(date: :desc).limit(15)
+    @events = Event.includes(:vendors, :check_ins)
+                   .where("date >= ?", Date.current)
+                   .order(date: :asc)
+
+    @past_events = Event.includes(:vendors, :check_ins)
+                        .where("date < ?", Date.current)
+                        .order(date: :desc)
   end
 end

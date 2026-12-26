@@ -26,8 +26,9 @@
             <%= link_to event_check_ins_path(@event), class: "btn btn-sm btn-success" do %>
               <i class="bi bi-check2-circle me-1"></i>Check-Ins (<%= @event.check_ins.count %>)
             <% end %>
-            <%= link_to event_path(@event),
-                  data: { turbo_method: :delete, turbo_confirm: "Delete #{@event.title}?" },
+            <%= button_to event_path(@event),
+                  method: :delete,
+                  form: { class: "d-inline", onsubmit: "return confirm('Delete #{j @event.title}?');" },
                   class: "btn btn-sm btn-outline-danger" do %>
               <i class="bi bi-trash3 me-1"></i>Delete
             <% end %>
