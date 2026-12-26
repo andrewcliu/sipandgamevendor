@@ -28,10 +28,7 @@ class Vendor < ApplicationRecord
     "Gundam",
     "Magic: The Gathering",
     "Riftbound",
-    "Naruto",
-    "Sports",
-    "Yu-Gi-Oh!",
-    "Digimon"
+    "Naruto"
   ].freeze
 
   PACIFIC_MAX_RATE           = 80.0
@@ -58,11 +55,12 @@ class Vendor < ApplicationRecord
       (respond_to?(:pin) && pin.present?)
   end
 
+  # True only when the target event is at Pacific Lighthouse (used to apply tier pricing on signup)
   def self.pacific_lighthouse_event?(event)
-    event.present?
+    event.present? && event.location.to_s.downcase.include?("lighthouse")
   end
 
-  # Every show counts toward the tier (including community/free/trade nights)
+  # Every show counts toward the 5 / 10 / 15 tier milestone (including community/free/trade nights)
   def self.qualifying_pacific_show?(vendor_row)
     vendor_row.event.present?
   end
@@ -97,7 +95,7 @@ class Vendor < ApplicationRecord
   end
 
   def self.calculated_pacific_price_for(ig_handle, event)
-    return nil if ig_handle.blank? || event.blank?
+    return nil if ig_handle.blank? || !pacific_lighthouse_event?(event)
 
     history = Vendor.includes(:event)
                     .where("LOWER(ig_handle) = ?", ig_handle.strip.downcase)
@@ -115,7 +113,7 @@ class Vendor < ApplicationRecord
   private
 
   def autopopulate_pacific_price
-    return if event.blank?
+    return if event.blank? || !Vendor.pacific_lighthouse_event?(event)
     return unless price.blank? || price.to_f <= 0
 
     self.price = Vendor.calculated_pacific_price_for(ig_handle, event) || PACIFIC_MAX_RATE
