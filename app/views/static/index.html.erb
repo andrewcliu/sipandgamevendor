@@ -99,6 +99,15 @@
         </div>
 
         <% if event.show_vendors? %>
+          <% ig_vendors = event.vendors.select { |v| v.ig_handle.present? }.sort_by { |v| v.ig_handle.delete_prefix("@").downcase } %>
+          <% event_games = event.vendors.flat_map do |v|
+               if v.respond_to?(:card_games_list)
+                 v.card_games_list
+               else
+                 v.try(:card_games).to_s.split(",").map(&:strip).reject(&:blank?)
+               end
+             end.uniq(&:downcase).sort_by(&:downcase) %>
+
           <div class="modal fade" id="<%= modal_id %>" tabindex="-1" aria-labelledby="<%= modal_id %>Label" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
               <div class="modal-content text-white border border-secondary border-opacity-25 shadow-lg overflow-hidden"
@@ -116,8 +125,23 @@
                   <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body text-white p-3 p-md-4" style="background-color: var(--bg-surface);">
-                  <% ig_vendors = event.vendors.select { |v| v.ig_handle.present? }.sort_by { |v| v.ig_handle.delete_prefix("@").downcase } %>
+                  <% if event_games.any? %>
+                    <div class="mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+                      <div class="small text-uppercase text-warning fw-semibold mb-2">
+                        <i class="bi bi-controller me-1"></i>Games Featured
+                      </div>
+                      <div class="d-flex flex-wrap gap-1">
+                        <% event_games.each do |game| %>
+                          <span class="badge bg-warning text-dark"><%= game %></span>
+                        <% end %>
+                      </div>
+                    </div>
+                  <% end %>
+
                   <% if ig_vendors.any? %>
+                    <div class="small text-uppercase text-white-50 fw-semibold mb-2">
+                      <i class="bi bi-people me-1"></i>Vendors
+                    </div>
                     <div class="list-group list-group-flush rounded overflow-hidden border border-secondary border-opacity-25">
                       <% ig_vendors.each do |vendor| %>
                         <% handle = vendor.ig_handle.delete_prefix("@") %>

@@ -11,15 +11,15 @@
     <h3 class="subtitle mb-0">
       <i class="bi bi-shop me-2 text-primary"></i>Vendor Directory
     </h3>
-    
+
     <!-- Real-time Search Input -->
     <div class="input-group" style="max-width: 320px;">
       <span class="input-group-text bg-white text-muted border-end-0">
         <i class="bi bi-search"></i>
       </span>
-      <input type="text" 
-             id="vendorSearch" 
-             class="form-control border-start-0 ps-0 shadow-none" 
+      <input type="text"
+             id="vendorSearch"
+             class="form-control border-start-0 ps-0 shadow-none"
              placeholder="Search vendors or handles...">
     </div>
   </div>
@@ -41,8 +41,12 @@
         <tbody id="vendorTableBody">
           <% if @vendor_groups.any? %>
             <%# Sort descending by the number of attended registrations %>
-            <% @vendor_groups.sort_by { |_handle, registrations| -registrations.size }.each do |handle, registrations| %>
+            <% @vendor_groups.sort_by { |_handle, registrations| -registrations.size }.each_with_index do |(handle, registrations), idx| %>
               <% latest_vendor = registrations.first %>
+              <% modal_id = "vendorEventsModal-#{handle.parameterize}-#{idx}" %>
+              <% sorted_regs = registrations.sort_by { |r| r.event&.date || Date.distant_past }.reverse %>
+              <% total_tables = registrations.sum { |r| r.total_tables.to_i } %>
+
               <tr class="vendor-row">
                 <td class="ps-4">
                   <span class="fw-semibold text-dark">
@@ -57,9 +61,14 @@
                 </td>
 
                 <td class="text-center">
-                  <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 border border-primary-subtle fw-bold">
-                    <%= registrations.size %>
-                  </span>
+                  <button type="button"
+                          class="btn btn-link p-0 text-decoration-none"
+                          data-bs-toggle="modal"
+                          data-bs-target="#<%= modal_id %>">
+                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 border border-primary-subtle fw-bold">
+                      <%= registrations.size %>
+                    </span>
+                  </button>
                 </td>
 
                 <td class="text-center">
@@ -75,12 +84,21 @@
                 </td>
 
                 <td class="text-end pe-4">
-                  <%= link_to edit_pin_vendor_path(latest_vendor), class: "btn btn-sm btn-outline-primary d-inline-flex align-items-center" do %>
-                    <i class="bi bi-shield-lock me-1"></i>Set / Edit PIN
-                  <% end %>
+                  <div class="d-inline-flex gap-1">
+                    <button type="button"
+                            class="btn btn-sm btn-outline-dark d-inline-flex align-items-center"
+                            data-bs-toggle="modal"
+                            data-bs-target="#<%= modal_id %>">
+                      <i class="bi bi-calendar3 me-1"></i>Shows
+                    </button>
+                    <%= link_to edit_pin_vendor_path(latest_vendor), class: "btn btn-sm btn-outline-primary d-inline-flex align-items-center" do %>
+                      <i class="bi bi-shield-lock me-1"></i>Set / Edit PIN
+                    <% end %>
+                  </div>
+                </td>
               </tr>
             <% end %>
-            
+
             <!-- Dynamic placeholder row when search yields no matches -->
             <tr id="no-search-results" style="display: none;">
               <td colspan="5" class="text-center text-muted py-5">
@@ -100,6 +118,83 @@
       </table>
     </div>
   </div>
+
+  <!-- Vendor Event History Modals (rendered outside table/overflow container) -->
+  <% @vendor_groups.sort_by { |_handle, registrations| -registrations.size }.each_with_index do |(handle, registrations), idx| %>
+    <% latest_vendor = registrations.first %>
+    <% modal_id = "vendorEventsModal-#{handle.parameterize}-#{idx}" %>
+    <% sorted_regs = registrations.sort_by { |r| r.event&.date || Date.distant_past }.reverse %>
+    <% total_tables = registrations.sum { |r| r.total_tables.to_i } %>
+
+    <div class="modal fade" id="<%= modal_id %>" tabindex="-1" aria-labelledby="<%= modal_id %>Label" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg overflow-hidden">
+          <div class="modal-header bg-dark text-white py-3">
+            <div>
+              <h5 class="modal-title mb-0" id="<%= modal_id %>Label">
+                <i class="bi bi-calendar2-week me-2 text-warning"></i>
+                <%= latest_vendor.name&.titleize || "Unknown Vendor" %>
+                <span class="font-monospace text-white-50 fs-6 ms-1">@<%= handle %></span>
+              </h5>
+              <small class="text-white-50">
+                <%= pluralize(registrations.size, "show") %> attended &middot; <%= pluralize(total_tables, "table") %> total
+              </small>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+
+          <div class="modal-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-4">Event</th>
+                    <th>Date</th>
+                    <th>Location</th>
+                    <th class="text-center">Tables</th>
+                    <th class="text-end pe-4">Rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% sorted_regs.each do |reg| %>
+                    <% event = reg.event %>
+                    <tr>
+                      <td class="ps-4 fw-semibold">
+                        <% if event.present? %>
+                          <%= link_to event.title, event_path(event), class: "text-decoration-none" %>
+                        <% else %>
+                          <span class="text-muted">Event removed</span>
+                        <% end %>
+                      </td>
+                      <td class="text-nowrap text-muted small">
+                        <%= event&.date&.strftime("%b %-d, %Y") || "—" %>
+                      </td>
+                      <td class="text-muted small">
+                        <%= event&.location.presence || "—" %>
+                      </td>
+                      <td class="text-center">
+                        <span class="badge bg-light text-dark border"><%= reg.total_tables.to_i %></span>
+                      </td>
+                      <td class="text-end pe-4 font-monospace small">
+                        <%= reg.price.present? ? number_to_currency(reg.price) : "—" %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="modal-footer bg-light py-2 justify-content-between">
+            <%= link_to edit_pin_vendor_path(latest_vendor), class: "btn btn-sm btn-outline-primary" do %>
+              <i class="bi bi-shield-lock me-1"></i>Set / Edit PIN
+            <% end %>
+            <button type="button" class="btn btn-dark btn-sm px-3" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
 </div>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
