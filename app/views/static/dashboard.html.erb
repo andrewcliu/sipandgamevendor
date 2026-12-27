@@ -1,38 +1,115 @@
-<div class='dash'>
-  <div class="text-center mt-4">
-    <%= image_tag('transparent_logo.png', style:'width:35%;') %>
-    <br>
+<div class="dash container py-4 text-white">
+  <!-- Hero Header -->
+  <div class="text-center mb-4">
+    <%= image_tag('transparent_logo.png',
+          class: 'img-fluid mb-3',
+          style: 'max-width: 240px;',
+          alt: 'Sip & Game Logo') %>
+
     <% if current_user&.admin? %>
-      <%= link_to new_event_path, class: 'btn btn-primary d-inline-flex align-items-center' do %>
-        <i class="bi bi-calendar-plus me-2"></i>CREATE NEW EVENT
-      <% end %>
-      <%= link_to vendors_path, class: 'btn btn-dark d-inline-flex align-items-center' do %>
-        <i class="bi bi-shop me-2"></i>VENDORS
-      <% end %>
-      <%= link_to sponsors_path, class: 'btn btn-dark d-inline-flex align-items-center' do %>
-        <i class="bi bi-briefcase me-2"></i>SPONSORS
-      <% end %>
-      <%= link_to attendees_path, class: 'btn btn-success d-inline-flex align-items-center' do %>
-        <i class="bi bi-person-check me-2"></i>ATTENDEES
-      <% end %>
+      <div class="d-flex flex-wrap justify-content-center gap-2 mt-2">
+        <%= link_to new_event_path, class: 'btn btn-primary rounded-pill px-4 shadow-sm d-inline-flex align-items-center' do %>
+          <i class="bi bi-calendar-plus me-2"></i>Create New Event
+        <% end %>
+        <%= link_to vendors_path, class: 'btn btn-light text-dark fw-semibold rounded-pill px-4 shadow-sm d-inline-flex align-items-center' do %>
+          <i class="bi bi-shop me-2"></i>Vendors
+        <% end %>
+        <%= link_to sponsors_path, class: 'btn btn-outline-light rounded-pill px-4 d-inline-flex align-items-center' do %>
+          <i class="bi bi-briefcase me-2"></i>Sponsors
+        <% end %>
+        <%= link_to attendees_path, class: 'btn btn-success rounded-pill px-4 shadow-sm d-inline-flex align-items-center' do %>
+          <i class="bi bi-person-check me-2"></i>Attendees
+        <% end %>
+      </div>
     <% end %>
   </div>
 
-  <h3 class="subtitle">
-    <i class="bi bi-calendar2-check me-2 text-primary"></i>Upcoming Events
-  </h3>
+  <!-- Quick Stats Strip -->
+  <%
+    upcoming_vendor_count = @events.sum { |e| e.vendors.count }
+    upcoming_table_count  = @events.sum { |e| e.vendors.sum(:total_tables) }
+  %>
+  <div class="row g-3 mb-5">
+    <div class="col-6 col-md-3">
+      <div class="card bg-dark text-white border border-secondary shadow-sm rounded-4 h-100 dash-stat-card">
+        <div class="card-body d-flex align-items-center gap-3 p-3">
+          <div class="rounded-3 bg-primary bg-opacity-25 text-info p-3 d-flex align-items-center justify-content-center">
+            <i class="bi bi-calendar2-event fs-4"></i>
+          </div>
+          <div>
+            <div class="small text-white-50">Upcoming</div>
+            <div class="fs-4 fw-bold text-white lh-1"><%= @events.count %></div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-  <div class="card shadow-sm border-0 overflow-hidden mb-5">
+    <div class="col-6 col-md-3">
+      <div class="card bg-dark text-white border border-secondary shadow-sm rounded-4 h-100 dash-stat-card">
+        <div class="card-body d-flex align-items-center gap-3 p-3">
+          <div class="rounded-3 bg-info bg-opacity-25 text-info p-3 d-flex align-items-center justify-content-center">
+            <i class="bi bi-people-fill fs-4"></i>
+          </div>
+          <div>
+            <div class="small text-white-50">Booked Vendors</div>
+            <div class="fs-4 fw-bold text-white lh-1"><%= upcoming_vendor_count %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+      <div class="card bg-dark text-white border border-secondary shadow-sm rounded-4 h-100 dash-stat-card">
+        <div class="card-body d-flex align-items-center gap-3 p-3">
+          <div class="rounded-3 bg-warning bg-opacity-25 text-warning p-3 d-flex align-items-center justify-content-center">
+            <i class="bi bi-grid-3x3-gap-fill fs-4"></i>
+          </div>
+          <div>
+            <div class="small text-white-50">Booked Tables</div>
+            <div class="fs-4 fw-bold text-white lh-1"><%= upcoming_table_count %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+      <div class="card bg-dark text-white border border-secondary shadow-sm rounded-4 h-100 dash-stat-card">
+        <div class="card-body d-flex align-items-center gap-3 p-3">
+          <div class="rounded-3 bg-secondary bg-opacity-25 text-light p-3 d-flex align-items-center justify-content-center">
+            <i class="bi bi-clock-history fs-4"></i>
+          </div>
+          <div>
+            <div class="small text-white-50">Past Shows</div>
+            <div class="fs-4 fw-bold text-white lh-1"><%= @past_events.count %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming Events Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="subtitle text-white mb-0 d-flex align-items-center gap-2">
+      <i class="bi bi-calendar2-check text-info"></i>
+      <span>Upcoming Events</span>
+      <span class="badge rounded-pill bg-primary text-white fs-6 fw-semibold ms-1">
+        <%= @events.count %>
+      </span>
+    </h3>
+  </div>
+
+  <!-- Upcoming Events Table -->
+  <div class="card bg-dark border border-secondary shadow-sm rounded-4 overflow-hidden mb-5">
     <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-dark">
-          <tr>
-            <th scope="col" class="ps-4">Event Title</th>
-            <th scope="col">Date</th>
-            <th scope="col" class="text-center">Vendors Count</th>
-            <th scope="col" class="text-center">Total Tables</th>
+      <table class="table table-dark table-hover align-middle mb-0">
+        <thead>
+          <tr class="text-uppercase small text-white-50 border-bottom border-secondary" style="letter-spacing: 0.04em;">
+            <th scope="col" class="ps-4 py-3 fw-semibold">Event Title</th>
+            <th scope="col" class="py-3 fw-semibold">Date</th>
+            <th scope="col" class="text-center py-3 fw-semibold">Vendors</th>
+            <th scope="col" class="text-center py-3 fw-semibold">Tables</th>
             <% if current_user&.admin? %>
-              <th scope="col" class="text-center pe-4">Check-Ins</th>
+              <th scope="col" class="text-center pe-4 py-3 fw-semibold">Check-Ins</th>
             <% end %>
           </tr>
         </thead>
@@ -40,29 +117,30 @@
           <% if @events.any? %>
             <% @events.each do |event| %>
               <tr>
-                <td class="ps-4">
-                  <%= link_to event_path(event), class: 'text-decoration-none fw-semibold text-dark dashboard-link' do %>
-                    <%= event.title %> <i class="bi bi-arrow-right small text-primary opacity-0 hover-show"></i>
+                <td class="ps-4 py-3">
+                  <%= link_to event_path(event), class: 'text-decoration-none fw-semibold text-white dashboard-link d-inline-flex align-items-center' do %>
+                    <span><%= event.title %></span>
+                    <i class="bi bi-arrow-right small text-info ms-2 hover-arrow"></i>
                   <% end %>
                 </td>
-                <td class="text-secondary">
-                  <i class="bi bi-calendar3 me-1 small"></i>
-                  <%= event.date.strftime("%B %d, %Y") %>
+                <td class="text-light py-3 text-nowrap">
+                  <i class="bi bi-calendar3 me-1 small text-info"></i>
+                  <%= event.date.strftime("%b %d, %Y") %>
                 </td>
-                <td class="text-center">
-                  <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 border border-primary-subtle fw-bold">
+                <td class="text-center py-3">
+                  <span class="badge rounded-pill bg-primary bg-opacity-25 text-info px-3 py-2 border border-info-subtle fw-semibold">
                     <i class="bi bi-people-fill me-1"></i><%= event.vendors.count %>
                   </span>
                 </td>
-                <td class="text-center">
-                  <span class="badge rounded-pill bg-light text-dark px-3 py-2 border fw-bold">
+                <td class="text-center py-3">
+                  <span class="badge rounded-pill bg-secondary bg-opacity-50 text-white px-3 py-2 border border-secondary fw-semibold">
                     <i class="bi bi-grid-3x3-gap me-1"></i><%= event.vendors.sum(:total_tables) %>
                   </span>
                 </td>
                 <% if current_user&.admin? %>
-                  <td class="text-center pe-4">
+                  <td class="text-center pe-4 py-3">
                     <%= link_to event_check_ins_path(event), class: 'text-decoration-none' do %>
-                      <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2 border border-success-subtle fw-bold">
+                      <span class="badge rounded-pill bg-success bg-opacity-25 text-success-emphasis px-3 py-2 border border-success-subtle fw-semibold" style="color: #75e0a7 !important;">
                         <i class="bi bi-check2-circle me-1"></i><%= event.check_ins.count %>
                       </span>
                     <% end %>
@@ -72,8 +150,8 @@
             <% end %>
           <% else %>
             <tr>
-              <td colspan="<%= current_user&.admin? ? 5 : 4 %>" class="text-center text-muted py-5">
-                <i class="bi bi-calendar-x display-6 mb-2 d-block text-black-50"></i>
+              <td colspan="<%= current_user&.admin? ? 5 : 4 %>" class="text-center text-white-50 py-5">
+                <i class="bi bi-calendar-x display-6 mb-2 d-block text-white-50"></i>
                 No upcoming events at this time.
               </td>
             </tr>
@@ -83,69 +161,74 @@
     </div>
   </div>
 
-  <!-- Collapsible Header / Toggle Button -->
-  <div class="d-flex justify-content-between align-items-center mt-5 mb-3">
-    <h3 class="subtitle mb-0 align-items-center">
-      <i class="bi bi-clock-history me-2 text-secondary"></i>Past Events History
+  <!-- Past Events Collapsible Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="subtitle text-white mb-0 d-flex align-items-center gap-2">
+      <i class="bi bi-clock-history text-warning"></i>
+      <span>Past Events History</span>
+      <span class="badge rounded-pill bg-secondary text-white fs-6 fw-semibold ms-1">
+        <%= @past_events.count %>
+      </span>
     </h3>
-    <button class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center" 
-            type="button" 
-            data-bs-toggle="collapse" 
-            data-bs-target="#pastEventsCollapse" 
-            aria-expanded="false" 
+    <button class="btn btn-outline-light btn-sm rounded-pill px-3 d-inline-flex align-items-center"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#pastEventsCollapse"
+            aria-expanded="false"
             aria-controls="pastEventsCollapse">
       <i class="bi bi-chevron-expand me-1"></i> Toggle Past Events
     </button>
   </div>
 
-  <!-- Collapsed Container (Hidden by default) -->
+  <!-- Past Events Collapsed Table -->
   <div class="collapse mb-5" id="pastEventsCollapse">
-    <div class="card shadow-sm border-0 overflow-hidden">
+    <div class="card bg-dark border border-secondary shadow-sm rounded-4 overflow-hidden">
       <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead class="table-secondary text-dark">
-            <tr>
-              <th scope="col" class="ps-4">Event Title</th>
-              <th scope="col">Date</th>
-              <th scope="col">Location</th>
-              <th scope="col" class="text-center">Total Vendors</th>
-              <th scope="col" class="text-center">Total Tables</th>
+        <table class="table table-dark table-hover align-middle mb-0">
+          <thead>
+            <tr class="text-uppercase small text-white-50 border-bottom border-secondary" style="letter-spacing: 0.04em;">
+              <th scope="col" class="ps-4 py-3 fw-semibold">Event Title</th>
+              <th scope="col" class="py-3 fw-semibold">Date</th>
+              <th scope="col" class="py-3 fw-semibold">Location</th>
+              <th scope="col" class="text-center py-3 fw-semibold">Vendors</th>
+              <th scope="col" class="text-center py-3 fw-semibold">Tables</th>
               <% if current_user&.admin? %>
-                <th scope="col" class="text-center pe-4">Check-Ins</th>
+                <th scope="col" class="text-center pe-4 py-3 fw-semibold">Check-Ins</th>
               <% end %>
             </tr>
           </thead>
           <tbody>
             <% if @past_events.any? %>
               <% @past_events.each do |event| %>
-                <tr class="table-light-subtle">
-                  <td class="ps-4">
-                    <%= link_to event_path(event), class: 'text-decoration-none fw-semibold text-secondary dashboard-link' do %>
-                      <%= event.title %> <i class="bi bi-arrow-right small text-secondary opacity-0 hover-show"></i>
+                <tr>
+                  <td class="ps-4 py-3">
+                    <%= link_to event_path(event), class: 'text-decoration-none fw-semibold text-white dashboard-link d-inline-flex align-items-center' do %>
+                      <span><%= event.title %></span>
+                      <i class="bi bi-arrow-right small text-warning ms-2 hover-arrow"></i>
                     <% end %>
                   </td>
-                  <td class="text-muted">
-                    <i class="bi bi-calendar3 me-1 small"></i>
-                    <%= event.date.strftime("%B %d, %Y") %>
+                  <td class="text-light py-3 text-nowrap">
+                    <i class="bi bi-calendar3 me-1 small text-warning"></i>
+                    <%= event.date.strftime("%b %d, %Y") %>
                   </td>
-                  <td class="text-muted">
-                    <i class="bi bi-geo-alt me-1 small"></i>
+                  <td class="text-light py-3">
+                    <i class="bi bi-geo-alt me-1 small text-warning"></i>
                     <%= event.location %>
                   </td>
-                  <td class="text-center">
-                    <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-2 border border-secondary-subtle fw-bold">
+                  <td class="text-center py-3">
+                    <span class="badge rounded-pill bg-secondary bg-opacity-50 text-white px-3 py-2 border border-secondary fw-semibold">
                       <i class="bi bi-people-fill me-1"></i><%= event.vendors.count %>
                     </span>
                   </td>
-                  <td class="text-center">
-                    <span class="badge rounded-pill bg-light text-muted px-3 py-2 border fw-bold">
+                  <td class="text-center py-3">
+                    <span class="badge rounded-pill bg-secondary bg-opacity-25 text-light px-3 py-2 border border-secondary fw-semibold">
                       <i class="bi bi-grid-3x3-gap me-1"></i><%= event.vendors.sum(:total_tables) %>
                     </span>
                   </td>
                   <% if current_user&.admin? %>
-                    <td class="text-center pe-4">
+                    <td class="text-center pe-4 py-3">
                       <%= link_to event_check_ins_path(event), class: 'text-decoration-none' do %>
-                        <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2 border border-success-subtle fw-bold">
+                        <span class="badge rounded-pill bg-success bg-opacity-25 px-3 py-2 border border-success-subtle fw-semibold" style="color: #75e0a7 !important;">
                           <i class="bi bi-check2-circle me-1"></i><%= event.check_ins.count %>
                         </span>
                       <% end %>
@@ -155,7 +238,7 @@
               <% end %>
             <% else %>
               <tr>
-                <td colspan="<%= current_user&.admin? ? 6 : 5 %>" class="text-center text-muted py-4">
+                <td colspan="<%= current_user&.admin? ? 6 : 5 %>" class="text-center text-white-50 py-4">
                   No previous event history found.
                 </td>
               </tr>
@@ -170,5 +253,20 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <style>
-  .dashboard-link:hover .hover-show { opacity: 1 !important; transition: opacity 0.2s ease-in-out; }
+  .dash-stat-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .dash-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.45) !important;
+  }
+  .dashboard-link .hover-arrow {
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .dashboard-link:hover .hover-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
 </style>

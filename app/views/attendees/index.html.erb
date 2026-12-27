@@ -1,60 +1,62 @@
-<div class="dash py-3 py-md-4">
-  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-4">
-    <h2 class="title mb-0 d-flex align-items-center gap-2">
+<div class="dash container py-4 text-white">
+  <!-- Header -->
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
+    <h2 class="title text-white mb-0 d-flex align-items-center gap-2">
       <span><i class="fa-solid fa-user-check me-2 text-success"></i>Attendees</span>
-      <span class="badge rounded-pill bg-success fs-6 fw-semibold">
+      <span class="badge rounded-pill bg-success text-white fs-6 fw-semibold ms-1">
         <%= @attendees.to_a.size %>
       </span>
     </h2>
     <div class="d-flex gap-2">
-      <%= link_to root_path, class: "btn btn-outline-secondary btn-sm" do %>
-        <i class="fa-solid fa-arrow-left me-1"></i>Back to Dashboard
+      <%= link_to dashboard_path, class: "btn btn-outline-light rounded-pill px-4 btn-sm d-inline-flex align-items-center" do %>
+        <i class="fa-solid fa-arrow-left me-2"></i>Back to Dashboard
       <% end %>
     </div>
   </div>
 
-  <div class="card shadow-sm border-0 overflow-hidden">
+  <!-- Attendees Table -->
+  <div class="card bg-dark border border-secondary shadow-sm rounded-4 overflow-hidden mb-5">
     <div class="table-responsive" style="max-height: 60vh; overflow-y: auto;">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-dark sticky-top" style="z-index: 1;">
-          <tr>
-            <th scope="col" class="ps-4">Username</th>
-            <th scope="col">Instagram</th>
-            <th scope="col">Email</th>
-            <th scope="col" class="text-center">Check-Ins</th>
-            <th scope="col" class="text-end pe-4">Actions</th>
+      <table class="table table-dark table-hover align-middle mb-0">
+        <thead class="sticky-top" style="z-index: 2; background-color: #212529;">
+          <tr class="text-uppercase small text-white-50 border-bottom border-secondary" style="letter-spacing: 0.04em;">
+            <th scope="col" class="ps-4 py-3 fw-semibold">Username</th>
+            <th scope="col" class="py-3 fw-semibold">Instagram</th>
+            <th scope="col" class="py-3 fw-semibold">Email</th>
+            <th scope="col" class="text-center py-3 fw-semibold">Check-Ins</th>
+            <th scope="col" class="text-end pe-4 py-3 fw-semibold">Actions</th>
           </tr>
         </thead>
         <tbody>
           <% if @attendees.any? %>
             <% @attendees.each do |attendee| %>
               <tr>
-                <td class="ps-4 fw-semibold">
-                  <%= link_to attendee.username, attendee_path(attendee), class: "text-decoration-none text-dark" %>
+                <td class="ps-4 py-3 fw-semibold">
+                  <%= link_to attendee.username, attendee_path(attendee), class: "text-decoration-none text-white dashboard-link d-inline-flex align-items-center" %>
                 </td>
-                <td>
+                <td class="py-3">
                   <% if attendee.ig_handle.present? %>
-                    <a href="https://instagram.com/<%= attendee.ig_handle %>" target="_blank" rel="noopener noreferrer" class="badge bg-dark text-decoration-none">
-                      <i class="fa-brands fa-instagram me-1"></i>@<%= attendee.ig_handle %>
+                    <a href="https://instagram.com/<%= attendee.ig_handle %>" target="_blank" rel="noopener noreferrer" class="badge rounded-pill bg-black bg-opacity-50 border border-secondary text-info text-decoration-none font-monospace px-3 py-2">
+                      <i class="fa-brands fa-instagram me-1 text-danger"></i>@<%= attendee.ig_handle %>
                     </a>
                   <% else %>
-                    <span class="text-muted small">—</span>
+                    <span class="text-white-50 small">—</span>
                   <% end %>
                 </td>
-                <td class="text-secondary small"><%= attendee.email.presence || "—" %></td>
-                <td class="text-center">
-                  <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2 border border-success-subtle fw-bold">
+                <td class="text-light small py-3"><%= attendee.email.presence || "—" %></td>
+                <td class="text-center py-3">
+                  <span class="badge rounded-pill bg-success bg-opacity-25 px-3 py-2 border border-success-subtle fw-semibold" style="color: #75e0a7 !important;">
                     <%= attendee.check_ins_count %>
                   </span>
                 </td>
-                <td class="text-end pe-4">
-                  <%= link_to edit_attendee_path(attendee), class: "btn btn-sm btn-outline-secondary" do %>
+                <td class="text-end pe-4 py-3 text-nowrap">
+                  <%= link_to edit_attendee_path(attendee), class: "btn btn-sm btn-outline-warning rounded-pill px-3" do %>
                     <i class="fa-solid fa-pen-to-square"></i>
                   <% end %>
                   <%= button_to attendee_path(attendee),
                         method: :delete,
                         form: { class: "d-inline", onsubmit: "return confirm('Delete #{attendee.username} and all their check-ins?');" },
-                        class: "btn btn-sm btn-outline-danger ms-1" do %>
+                        class: "btn btn-sm btn-outline-danger rounded-pill px-3 ms-1" do %>
                     <i class="fa-solid fa-trash-can"></i>
                   <% end %>
                 </td>
@@ -62,7 +64,7 @@
             <% end %>
           <% else %>
             <tr>
-              <td colspan="5" class="text-center text-muted py-5">No attendees registered yet.</td>
+              <td colspan="5" class="text-center text-white-50 py-5">No attendees registered yet.</td>
             </tr>
           <% end %>
         </tbody>
