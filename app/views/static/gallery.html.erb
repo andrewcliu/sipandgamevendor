@@ -1,8 +1,104 @@
+<%
+  allowed_ext = %w[.jpg .jpeg .png .webp .gif]
+  gallery_images = Dir.glob(Rails.root.join("app/assets/images/gallery/*"))
+                      .select { |p| File.file?(p) && allowed_ext.include?(File.extname(p).downcase) }
+                      .sort
+                      .map { |p| "gallery/#{File.basename(p)}" }
+%>
 
-<div id='gallery'>
-  <div class='row'>
-  <% Dir.glob(Rails.root.join("app/assets/images/gallery/*")).each do |image_path| %>
-    <div class='col-sm-12 col-md-4 mt-4'><%= image_tag "gallery/#{File.basename(image_path)}" %></div>
+<div id="gallery" class="container my-4">
+  <% if gallery_images.any? %>
+    <div id="galleryCarousel"
+         class="carousel slide carousel-fade shadow-lg rounded-4 overflow-hidden bg-dark"
+         data-bs-ride="carousel"
+         data-bs-interval="4500">
+
+      <!-- Counter Badge -->
+      <div class="position-absolute top-0 end-0 m-3 z-3">
+        <span id="galleryCounter" class="badge rounded-pill bg-dark bg-opacity-75 px-3 py-2 fw-normal">
+          1 / <%= gallery_images.size %>
+        </span>
+      </div>
+
+      <!-- Slides -->
+      <div class="carousel-inner">
+        <% gallery_images.each_with_index do |img, idx| %>
+          <div class="carousel-item <%= 'active' if idx.zero? %>">
+            <div class="d-flex align-items-center justify-content-center bg-black" style="height: clamp(320px, 65vh, 620px);">
+              <%= image_tag img,
+                    class: "d-block mw-100 mh-100",
+                    style: "object-fit: contain;",
+                    loading: (idx.zero? ? "eager" : "lazy"),
+                    alt: "Sip & Game event photo #{idx + 1}" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Prev / Next Controls -->
+      <% if gallery_images.size > 1 %>
+        <button class="carousel-control-prev" type="button" data-bs-target="#galleryCarousel" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon bg-dark bg-opacity-50 rounded-circle p-3" aria-hidden="true"></span>
+          <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#galleryCarousel" data-bs-slide="next">
+          <span class="carousel-control-next-icon bg-dark bg-opacity-50 rounded-circle p-3" aria-hidden="true"></span>
+          <span class="visually-hidden">Next</span>
+        </button>
+      <% end %>
+    </div>
+
+    <!-- Clickable Thumbnail Strip -->
+    <% if gallery_images.size > 1 %>
+      <div class="d-flex gap-2 overflow-x-auto py-3 px-1 mt-2" id="galleryThumbs" style="scrollbar-width: thin;">
+        <% gallery_images.each_with_index do |img, idx| %>
+          <button type="button"
+                  data-bs-target="#galleryCarousel"
+                  data-bs-slide-to="<%= idx %>"
+                  aria-label="Slide <%= idx + 1 %>"
+                  class="btn p-0 border-2 rounded-3 overflow-hidden flex-shrink-0 gallery-thumb <%= idx.zero? ? 'border-warning opacity-100' : 'border-transparent opacity-50' %>"
+                  style="width: 84px; height: 60px;">
+            <%= image_tag img,
+                  class: "w-100 h-100",
+                  style: "object-fit: cover;",
+                  loading: "lazy",
+                  alt: "Thumbnail #{idx + 1}" %>
+          </button>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="text-center text-muted py-5">
+      No gallery photos yet.
+    </div>
   <% end %>
-  </div>
 </div>
+
+<script>
+  function initGalleryCarousel() {
+    const carouselEl = document.getElementById('galleryCarousel');
+    if (!carouselEl || carouselEl.dataset.bound === 'true') return;
+    carouselEl.dataset.bound = 'true';
+
+    const counter = document.getElementById('galleryCounter');
+    const thumbs = Array.from(document.querySelectorAll('.gallery-thumb'));
+    const total = thumbs.length || carouselEl.querySelectorAll('.carousel-item').length;
+
+    carouselEl.addEventListener('slide.bs.carousel', function (event) {
+      const nextIdx = event.to;
+      if (counter) counter.textContent = `${nextIdx + 1} / ${total}`;
+
+      thumbs.forEach((btn, idx) => {
+        const active = idx === nextIdx;
+        btn.classList.toggle('border-warning', active);
+        btn.classList.toggle('opacity-100', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('opacity-50', !active);
+        if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initGalleryCarousel);
+  document.addEventListener('turbo:load', initGalleryCarousel);
+</script>
