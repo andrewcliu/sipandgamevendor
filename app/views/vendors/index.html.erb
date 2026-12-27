@@ -39,8 +39,10 @@
         </thead>
         <tbody id="vendorTableBody">
           <% if @vendor_groups.any? %>
-            <% @vendor_groups.sort_by { |_handle, registrations| -registrations.size }.each_with_index do |(handle, registrations), idx| %>
-              <% latest_vendor = registrations.first %>
+            <% sorted_groups = @vendor_groups.sort_by { |_handle, registrations| -registrations.size } %>
+            <% sorted_groups.each_with_index do |(handle, registrations), idx| %>
+              <% pin_vendor = registrations.find(&:pin_set?) || registrations.first %>
+              <% latest_vendor = registrations.max_by { |r| r.updated_at || Time.at(0) } || registrations.first %>
               <% modal_id = "vendorEventsModal-#{handle.parameterize}-#{idx}" %>
               <% qualifying_count = registrations.count { |r| Vendor.qualifying_pacific_show?(r) } %>
               <% is_founding = Vendor.pacific_lighthouse_founding?(registrations) %>
@@ -80,13 +82,14 @@
                   <% end %>
                 </td>
 
-                <td class="text-center" style="min-width: 170px;">
+                <td class="text-center" style="min-width: 195px;">
                   <%= form_with model: latest_vendor,
                         url: update_override_rate_vendor_path(latest_vendor),
                         method: :patch,
                         local: true,
+                        data: { turbo: false },
                         class: "d-inline-flex align-items-center gap-1" do |f| %>
-                    <div class="input-group input-group-sm" style="width: 110px;">
+                    <div class="input-group input-group-sm" style="width: 112px;">
                       <span class="input-group-text">$</span>
                       <%= f.number_field :override_rate,
                             value: override_rate.present? ? override_rate.to_f : nil,
@@ -96,11 +99,20 @@
                             class: "form-control shadow-none" %>
                     </div>
                     <%= f.submit "Save", class: "btn btn-sm btn-outline-success" %>
+                    <% if override_rate.present? %>
+                      <button type="submit"
+                              name="vendor[override_rate]"
+                              value=""
+                              class="btn btn-sm btn-outline-secondary"
+                              title="Clear override and revert to tier rate">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    <% end %>
                   <% end %>
                 </td>
 
                 <td class="text-center">
-                  <% if latest_vendor.pin_set? %>
+                  <% if pin_vendor.pin_set? %>
                     <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2 border border-success-subtle">
                       <i class="bi bi-shield-check me-1"></i>Set
                     </span>
@@ -119,7 +131,7 @@
                             data-bs-target="#<%= modal_id %>">
                       <i class="bi bi-calendar3 me-1"></i>Shows
                     </button>
-                    <%= link_to edit_pin_vendor_path(latest_vendor), class: "btn btn-sm btn-outline-primary d-inline-flex align-items-center" do %>
+                    <%= link_to edit_pin_vendor_path(pin_vendor), class: "btn btn-sm btn-outline-primary d-inline-flex align-items-center" do %>
                       <i class="bi bi-shield-lock me-1"></i>Set / Edit PIN
                     <% end %>
                   </div>
@@ -147,122 +159,129 @@
   </div>
 
   <!-- Vendor Event History Modals -->
-  <% @vendor_groups.sort_by { |_handle, registrations| -registrations.size }.each_with_index do |(handle, registrations), idx| %>
-    <% latest_vendor = registrations.first %>
-    <% modal_id = "vendorEventsModal-#{handle.parameterize}-#{idx}" %>
-    <% sorted_regs = registrations.sort_by { |r| r.event&.date || Date.distant_past }.reverse %>
-    <% total_tables = registrations.sum { |r| r.total_tables.to_i } %>
-    <% qualifying_count = registrations.count { |r| Vendor.qualifying_pacific_show?(r) } %>
-    <% is_founding = Vendor.pacific_lighthouse_founding?(registrations) %>
-    <% base_rate = is_founding ? Vendor::PACIFIC_FOUNDING_MAX : Vendor::PACIFIC_MAX_RATE %>
-    <% computed_rate = Vendor.effective_pacific_rate(base_rate, qualifying_count) %>
-    <% override_rate = Vendor.override_rate_for(registrations) %>
-    <% effective_rate = override_rate.present? ? override_rate.to_f : computed_rate %>
+  <% if @vendor_groups.any? %>
+    <% sorted_groups.each_with_index do |(handle, registrations), idx| %>
+      <% pin_vendor = registrations.find(&:pin_set?) || registrations.first %>
+      <% latest_vendor = registrations.max_by { |r| r.updated_at || Time.at(0) } || registrations.first %>
+      <% modal_id = "vendorEventsModal-#{handle.parameterize}-#{idx}" %>
+      <% sorted_regs = registrations.sort_by { |r| r.event&.date || Date.distant_past }.reverse %>
+      <% total_tables = registrations.sum { |r| r.total_tables.to_i } %>
+      <% qualifying_count = registrations.count { |r| Vendor.qualifying_pacific_show?(r) } %>
+      <% is_founding = Vendor.pacific_lighthouse_founding?(registrations) %>
+      <% base_rate = is_founding ? Vendor::PACIFIC_FOUNDING_MAX : Vendor::PACIFIC_MAX_RATE %>
+      <% computed_rate = Vendor.effective_pacific_rate(base_rate, qualifying_count) %>
+      <% override_rate = Vendor.override_rate_for(registrations) %>
+      <% effective_rate = override_rate.present? ? override_rate.to_f : computed_rate %>
 
-    <div class="modal fade" id="<%= modal_id %>" tabindex="-1" aria-labelledby="<%= modal_id %>Label" aria-hidden="true">
-      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-lg overflow-hidden">
-          <div class="modal-header bg-dark text-white py-3">
-            <div>
-              <h5 class="modal-title mb-0" id="<%= modal_id %>Label">
-                <i class="bi bi-calendar2-week me-2 text-warning"></i>
-                <%= latest_vendor.name&.titleize || "Unknown Vendor" %>
-                <span class="font-monospace text-white-50 fs-6 ms-1">@<%= handle %></span>
-              </h5>
-              <small class="text-white-50">
-                <%= pluralize(registrations.size, "show") %> attended
-                &middot; <%= pluralize(total_tables, "table") %> total
-                &middot; Lighthouse Rate:
-                <strong class="text-warning">
-                  <%= number_to_currency(effective_rate, precision: 0) %>
-                  <%= override_rate.present? ? "(Override)" : ("(Founding)" if is_founding) %>
-                </strong>
-              </small>
+      <div class="modal fade" id="<%= modal_id %>" tabindex="-1" aria-labelledby="<%= modal_id %>Label" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content border-0 shadow-lg overflow-hidden">
+            <div class="modal-header bg-dark text-white py-3">
+              <div>
+                <h5 class="modal-title mb-0" id="<%= modal_id %>Label">
+                  <i class="bi bi-calendar2-week me-2 text-warning"></i>
+                  <%= latest_vendor.name&.titleize || "Unknown Vendor" %>
+                  <span class="font-monospace text-white-50 fs-6 ms-1">@<%= handle %></span>
+                </h5>
+                <small class="text-white-50">
+                  <%= pluralize(registrations.size, "show") %> attended
+                  &middot; <%= pluralize(total_tables, "table") %> total
+                  &middot; Lighthouse Rate:
+                  <strong class="text-warning">
+                    <%= number_to_currency(effective_rate, precision: 0) %>
+                    <%= override_rate.present? ? "(Override)" : ("(Founding)" if is_founding) %>
+                  </strong>
+                </small>
+              </div>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
 
-          <div class="modal-body p-0">
-            <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th class="ps-4">Event</th>
-                    <th>Date</th>
-                    <th>Location</th>
-                    <th class="text-center">Tables</th>
-                    <th class="text-end pe-4">Rate</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <% sorted_regs.each do |reg| %>
-                    <% event = reg.event %>
+            <div class="modal-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
                     <tr>
-                      <td class="ps-4 fw-semibold">
-                        <% if event.present? %>
-                          <%= link_to event.title, event_path(event), class: "text-decoration-none" %>
-                        <% else %>
-                          <span class="text-muted">Event removed</span>
-                        <% end %>
-                      </td>
-                      <td class="text-nowrap text-muted small">
-                        <%= event&.date&.strftime("%b %-d, %Y") || "—" %>
-                      </td>
-                      <td class="text-muted small">
-                        <%= event&.location.presence || "—" %>
-                      </td>
-                      <td class="text-center">
-                        <span class="badge bg-light text-dark border"><%= reg.total_tables.to_i %></span>
-                      </td>
-                      <td class="text-end pe-4 font-monospace small">
-                        <%= reg.price.present? ? number_to_currency(reg.price) : "—" %>
-                      </td>
+                      <th class="ps-4">Event</th>
+                      <th>Date</th>
+                      <th>Location</th>
+                      <th class="text-center">Tables</th>
+                      <th class="text-end pe-4">Rate</th>
                     </tr>
-                  <% end %>
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    <% sorted_regs.each do |reg| %>
+                      <% event = reg.event %>
+                      <tr>
+                        <td class="ps-4 fw-semibold">
+                          <% if event.present? %>
+                            <%= link_to event.title, event_path(event), class: "text-decoration-none" %>
+                          <% else %>
+                            <span class="text-muted">Event removed</span>
+                          <% end %>
+                        </td>
+                        <td class="text-nowrap text-muted small">
+                          <%= event&.date&.strftime("%b %-d, %Y") || "—" %>
+                        </td>
+                        <td class="text-muted small">
+                          <%= event&.location.presence || "—" %>
+                        </td>
+                        <td class="text-center">
+                          <span class="badge bg-light text-dark border"><%= reg.total_tables.to_i %></span>
+                        </td>
+                        <td class="text-end pe-4 font-monospace small">
+                          <%= reg.price.present? ? number_to_currency(reg.price) : "—" %>
+                        </td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
 
-          <div class="modal-footer bg-light py-2 justify-content-between">
-            <%= link_to edit_pin_vendor_path(latest_vendor), class: "btn btn-sm btn-outline-primary" do %>
-              <i class="bi bi-shield-lock me-1"></i>Set / Edit PIN
-            <% end %>
-            <button type="button" class="btn btn-dark btn-sm px-3" data-bs-dismiss="modal">Close</button>
+            <div class="modal-footer bg-light py-2 justify-content-between">
+              <%= link_to edit_pin_vendor_path(pin_vendor), class: "btn btn-sm btn-outline-primary" do %>
+                <i class="bi bi-shield-lock me-1"></i>Set / Edit PIN
+              <% end %>
+              <button type="button" class="btn btn-dark btn-sm px-3" data-bs-dismiss="modal">Close</button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    <% end %>
   <% end %>
 </div>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
+  function initVendorDirectorySearch() {
     const searchInput = document.getElementById('vendorSearch');
     const rows = document.querySelectorAll('.vendor-row');
     const noResultsRow = document.getElementById('no-search-results');
 
-    if (searchInput) {
-      searchInput.addEventListener('input', function() {
-        const query = this.value.toLowerCase().trim();
-        let visibleCount = 0;
+    if (!searchInput || searchInput.dataset.bound === 'true') return;
+    searchInput.dataset.bound = 'true';
 
-        rows.forEach(row => {
-          const text = row.textContent.toLowerCase();
-          if (text.includes(query)) {
-            row.style.display = '';
-            visibleCount++;
-          } else {
-            row.style.display = 'none';
-          }
-        });
+    searchInput.addEventListener('input', function() {
+      const query = this.value.toLowerCase().trim();
+      let visibleCount = 0;
 
-        if (noResultsRow) {
-          noResultsRow.style.display = (visibleCount === 0 && rows.length > 0) ? '' : 'none';
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        if (text.includes(query)) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
         }
       });
-    }
-  });
+
+      if (noResultsRow) {
+        noResultsRow.style.display = (visibleCount === 0 && rows.length > 0) ? '' : 'none';
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initVendorDirectorySearch);
+  document.addEventListener('turbo:load', initVendorDirectorySearch);
 </script>

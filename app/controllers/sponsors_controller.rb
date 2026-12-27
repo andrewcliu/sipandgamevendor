@@ -1,4 +1,3 @@
-# app/controllers/sponsors_controller.rb
 class SponsorsController < ApplicationController
   # Require login for all actions EXCEPT new, create, and show
   before_action :require_user, except: [:new, :create, :show]

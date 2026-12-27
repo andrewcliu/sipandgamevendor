@@ -3,9 +3,11 @@ class Vendor < ApplicationRecord
 
   before_validation :normalize_attributes
   before_validation :normalize_ig_handle
+  before_validation :inherit_profile_and_pin, on: :create
   before_validation :autopopulate_pacific_price, on: :create
   before_validation :append_self_signup_note, if: -> { self_signup }
   before_save :normalize_urls
+  after_commit :sync_profile_and_pin_to_siblings, on: :update
 
   attr_accessor :self_signup
 
@@ -37,6 +39,19 @@ class Vendor < ApplicationRecord
     "Weiss Schwarz"
   ].freeze
 
+  PROFILE_SYNC_FIELDS = %i[
+    pin_digest
+    name
+    card_games
+    website_url
+    facebook_url
+    tiktok_handle
+    public_email
+    public_phone
+    show_on_directory
+    override_rate
+  ].freeze
+
   PACIFIC_MAX_RATE           = 80.0
   PACIFIC_FLOOR_RATE         = 65.0
   PACIFIC_FOUNDING_MAX       = 60.0
@@ -60,29 +75,12 @@ class Vendor < ApplicationRecord
     (respond_to?(:pin_digest) && pin_digest.present?) ||
       (respond_to?(:pin) && pin.present?)
   end
-# Returns the manually set override rate if present on any record for this IG handle
+
+  # Returns the manually set override rate if present on any record for this IG handle
   def self.override_rate_for(vendor_rows)
     Array(vendor_rows).find { |r| r.override_rate.present? }&.override_rate
   end
 
-  def self.calculated_pacific_price_for(ig_handle, event)
-    return nil if ig_handle.blank? || !pacific_lighthouse_event?(event)
-
-    history = Vendor.includes(:event)
-                    .where("LOWER(ig_handle) = ?", ig_handle.strip.downcase)
-                    .joins(:event)
-
-    manual_rate = override_rate_for(history)
-    return manual_rate.to_f if manual_rate.present?
-
-    qualifying = history.select { |reg| qualifying_pacific_show?(reg) }
-    return PACIFIC_MAX_RATE if qualifying.empty?
-
-    is_founding = pacific_lighthouse_founding?(history)
-    base_rate   = is_founding ? PACIFIC_FOUNDING_MAX : PACIFIC_MAX_RATE
-
-    effective_pacific_rate(base_rate, qualifying.size)
-  end
   # True only when the target event is at Pacific Lighthouse (used to apply tier pricing on signup)
   def self.pacific_lighthouse_event?(event)
     event.present? && event.location.to_s.downcase.include?("lighthouse")
@@ -143,6 +141,43 @@ class Vendor < ApplicationRecord
 
   private
 
+  # When a vendor signs up for a new event, copy their existing PIN & profile onto the new row
+  def inherit_profile_and_pin
+    return if ig_handle.blank?
+
+    existing = Vendor.where("LOWER(ig_handle) = ?", ig_handle.to_s.strip.downcase)
+                     .where.not(id: id)
+                     .order(updated_at: :desc)
+
+    source = existing.find { |v| v.pin_digest.present? } || existing.first
+    return unless source
+
+    PROFILE_SYNC_FIELDS.each do |field|
+      next unless respond_to?(field) && respond_to?(:"#{field}=")
+
+      if field == :show_on_directory
+        self[field] = source[field] if self[field].nil?
+      else
+        self[field] = source[field] if self[field].blank? && source[field].present?
+      end
+    end
+  end
+
+  # When a vendor's PIN or profile is updated on any row, mirror it to all their other rows
+  def sync_profile_and_pin_to_siblings
+    return if ig_handle.blank?
+
+    changed_sync_fields = PROFILE_SYNC_FIELDS.select do |field|
+      respond_to?(field) && saved_change_to_attribute?(field)
+    end
+    return if changed_sync_fields.empty?
+
+    updates = changed_sync_fields.index_with { |field| self[field] }
+    Vendor.where("LOWER(ig_handle) = ?", ig_handle.to_s.strip.downcase)
+          .where.not(id: id)
+          .update_all(updates)
+  end
+
   def autopopulate_pacific_price
     return if event.blank? || ig_handle.blank?
 
@@ -159,6 +194,7 @@ class Vendor < ApplicationRecord
       self.price = Vendor.calculated_pacific_price_for(ig_handle, event) || PACIFIC_MAX_RATE
     end
   end
+
   def normalize_ig_handle
     self.ig_handle = ig_handle.to_s.strip.delete_prefix("@").downcase.presence
   end
