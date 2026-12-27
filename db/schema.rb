@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_25_071445) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_27_001311) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -88,6 +88,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_25_071445) do
     t.string "public_email"
     t.string "public_phone"
     t.boolean "show_on_directory", default: false, null: false
+    t.decimal "override_rate", precision: 8, scale: 2
     t.index ["event_id", "ig_handle"], name: "index_vendors_on_event_id_and_ig_handle", unique: true
     t.index ["event_id"], name: "index_vendors_on_event_id"
   end

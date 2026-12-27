@@ -6,6 +6,7 @@ Rails.application.routes.draw do
     member do
       get :edit_pin
       patch :update_pin
+      patch :update_override_rate
     end
   end
   resource :vendor_session, only: [:new, :create, :destroy]

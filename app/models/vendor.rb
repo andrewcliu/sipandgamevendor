@@ -60,7 +60,29 @@ class Vendor < ApplicationRecord
     (respond_to?(:pin_digest) && pin_digest.present?) ||
       (respond_to?(:pin) && pin.present?)
   end
+# Returns the manually set override rate if present on any record for this IG handle
+  def self.override_rate_for(vendor_rows)
+    Array(vendor_rows).find { |r| r.override_rate.present? }&.override_rate
+  end
 
+  def self.calculated_pacific_price_for(ig_handle, event)
+    return nil if ig_handle.blank? || !pacific_lighthouse_event?(event)
+
+    history = Vendor.includes(:event)
+                    .where("LOWER(ig_handle) = ?", ig_handle.strip.downcase)
+                    .joins(:event)
+
+    manual_rate = override_rate_for(history)
+    return manual_rate.to_f if manual_rate.present?
+
+    qualifying = history.select { |reg| qualifying_pacific_show?(reg) }
+    return PACIFIC_MAX_RATE if qualifying.empty?
+
+    is_founding = pacific_lighthouse_founding?(history)
+    base_rate   = is_founding ? PACIFIC_FOUNDING_MAX : PACIFIC_MAX_RATE
+
+    effective_pacific_rate(base_rate, qualifying.size)
+  end
   # True only when the target event is at Pacific Lighthouse (used to apply tier pricing on signup)
   def self.pacific_lighthouse_event?(event)
     event.present? && event.location.to_s.downcase.include?("lighthouse")
@@ -107,6 +129,9 @@ class Vendor < ApplicationRecord
                     .where("LOWER(ig_handle) = ?", ig_handle.strip.downcase)
                     .joins(:event)
 
+    manual_rate = override_rate_for(history)
+    return manual_rate.to_f if manual_rate.present?
+
     qualifying = history.select { |reg| qualifying_pacific_show?(reg) }
     return PACIFIC_MAX_RATE if qualifying.empty?
 
@@ -119,12 +144,21 @@ class Vendor < ApplicationRecord
   private
 
   def autopopulate_pacific_price
-    return if event.blank? || !Vendor.pacific_lighthouse_event?(event)
-    return unless price.blank? || price.to_f <= 0
+    return if event.blank? || ig_handle.blank?
 
-    self.price = Vendor.calculated_pacific_price_for(ig_handle, event) || PACIFIC_MAX_RATE
+    history = Vendor.where("LOWER(ig_handle) = ?", ig_handle.strip.downcase)
+    manual_rate = Vendor.override_rate_for(history)
+
+    # Carry the override_rate forward onto the new signup record
+    self.override_rate = manual_rate if override_rate.blank? && manual_rate.present?
+
+    return unless Vendor.pacific_lighthouse_event?(event)
+
+    # On self-signup (or when price isn't explicitly entered), override rate always wins
+    if self_signup || price.blank? || price.to_f <= 0
+      self.price = Vendor.calculated_pacific_price_for(ig_handle, event) || PACIFIC_MAX_RATE
+    end
   end
-
   def normalize_ig_handle
     self.ig_handle = ig_handle.to_s.strip.delete_prefix("@").downcase.presence
   end

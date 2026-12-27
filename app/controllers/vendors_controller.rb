@@ -186,7 +186,25 @@ class VendorsController < ApplicationController
       render :edit, status: :unprocessable_entity
     end
   end
+  def update_override_rate
+      @vendor = Vendor.find(params[:id])
+      raw = params.dig(:vendor, :override_rate).to_s.strip
+      new_rate = raw.present? ? raw.to_f : nil
 
+      if new_rate.present? && new_rate < 0
+        redirect_to vendors_path, alert: "Override rate cannot be negative."
+        return
+      end
+
+      Vendor.where("LOWER(ig_handle) = ?", @vendor.ig_handle.to_s.downcase)
+            .update_all(override_rate: new_rate)
+
+      if new_rate.present?
+        redirect_to vendors_path, notice: "Override rate set to $#{'%.2f' % new_rate} for @#{@vendor.ig_handle}."
+      else
+        redirect_to vendors_path, notice: "Override cleared for @#{@vendor.ig_handle}. Reverted to computed tier rate."
+      end
+    end
   private
 
   def set_event
