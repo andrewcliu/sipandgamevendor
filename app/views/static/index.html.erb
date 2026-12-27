@@ -1,4 +1,86 @@
 <div id="content" class="py-3 py-md-4">
+
+
+  <!-- Attendee Sign-Up & Perks Banner -->
+  <div class="card border border-warning border-opacity-50 shadow-sm rounded-4 overflow-hidden mb-4"
+       style="background-color: var(--bg-surface, #1e1e24);">
+    <div style="height: 4px; background: linear-gradient(90deg, #ffc107, #198754, #0d6efd);"></div>
+    <div class="card-body p-3 p-md-4 text-white">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3 mb-3">
+        <div>
+          <span class="badge rounded-pill bg-warning text-dark text-uppercase fw-semibold mb-2">
+            <i class="bi bi-stars me-1"></i>Attendee Pass Perks
+          </span>
+          <h3 class="fs-5 fw-bold text-white mb-1">
+            Sign Up &amp; Check In for Free Packs, Boba &amp; Merch
+          </h3>
+          <p class="small text-white-50 mb-0">
+            Create your free attendee account to track check-ins and qualify for giveaways at upcoming Sip &amp; Game events.
+          </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+          <%= link_to new_attendee_path, class: "btn btn-warning text-dark fw-semibold rounded-pill px-4 d-inline-flex align-items-center" do %>
+            <i class="bi bi-person-plus-fill me-2"></i>Sign Up Free
+          <% end %>
+        </div>
+      </div>
+
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-2 g-md-3">
+        <!-- Perk 1: First 50 -->
+        <div class="col">
+          <div class="h-100 rounded-3 p-3 border border-secondary border-opacity-50" style="background-color: rgba(255, 255, 255, 0.04);">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i class="bi bi-gift-fill text-warning fs-5"></i>
+              <span class="fw-semibold text-white small">First 50 Sign-Ups</span>
+            </div>
+            <p class="small text-white-50 mb-0">
+              Free booster pack for <strong class="text-light">local Bay Area residents only</strong>. Pickup only at the next upcoming Lighthouse event.
+            </p>
+          </div>
+        </div>
+
+        <!-- Perk 2: Free Boba -->
+        <div class="col">
+          <div class="h-100 rounded-3 p-3 border border-secondary border-opacity-50" style="background-color: rgba(255, 255, 255, 0.04);">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i class="bi bi-cup-straw text-info fs-5"></i>
+              <span class="fw-semibold text-white small">Free Boba at Check-In</span>
+            </div>
+            <p class="small text-white-50 mb-0">
+              Check in at the event to claim a <strong class="text-light">free boba</strong> while supplies last.
+            </p>
+          </div>
+        </div>
+
+        <!-- Perk 3: Top 15 -->
+        <div class="col">
+          <div class="h-100 rounded-3 p-3 border border-secondary border-opacity-50" style="background-color: rgba(255, 255, 255, 0.04);">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i class="bi bi-trophy-fill text-success fs-5"></i>
+              <span class="fw-semibold text-white small">Top 15 Attendees</span>
+            </div>
+            <p class="small text-white-50 mb-0">
+              Receive exclusive <strong class="text-light">merch &amp; perks</strong> for the next 3 months.
+            </p>
+          </div>
+        </div>
+
+        <!-- Perk 4: Random 50 -->
+        <div class="col">
+          <div class="h-100 rounded-3 p-3 border border-secondary border-opacity-50" style="background-color: rgba(255, 255, 255, 0.04);">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i class="bi bi-shuffle text-danger fs-5"></i>
+              <span class="fw-semibold text-white small">Random 50 Drawings</span>
+            </div>
+            <p class="small text-white-50 mb-0">
+              50 random attendees receive <strong class="text-light">random Pokémon booster packs</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3 mb-md-4">
     <h2 class="title fs-4 fs-md-2 mb-0">
       <i class="bi bi-calendar-event me-2 text-primary"></i>Shows &amp; Pop-ups
@@ -12,7 +94,6 @@
       </span>
     </div>
   </div>
-
   <% if @events.any? %>
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-md-4">
       <% @events.each do |event| %>
@@ -191,7 +272,6 @@
     </div>
   <% end %>
 </div>
-
 
 <% if flash[:vendor_signup_success].present? %>
   <% info = flash[:vendor_signup_success].with_indifferent_access %>
