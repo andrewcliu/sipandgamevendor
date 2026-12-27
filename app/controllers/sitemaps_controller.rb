@@ -17,7 +17,7 @@ class SitemapsController < ApplicationController
     @pages += @events.map { |event| event_url(event) }
 
     respond_to do |format|
-      format.xml
+      format.xml { render :show, formats: [:xml], layout: false }
     end
   end
 end
