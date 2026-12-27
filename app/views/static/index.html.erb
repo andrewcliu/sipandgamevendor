@@ -191,3 +191,90 @@
     </div>
   <% end %>
 </div>
+
+
+<% if flash[:vendor_signup_success].present? %>
+  <% info = flash[:vendor_signup_success].with_indifferent_access %>
+
+  <div class="modal fade" id="vendorSignupThankYouModal" tabindex="-1" aria-labelledby="vendorSignupThankYouModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark text-white border border-secondary-subtle shadow-lg rounded-4 overflow-hidden">
+        <!-- Accent Top Bar -->
+        <div style="height: 4px; background: linear-gradient(90deg, #198754, #ffc107);"></div>
+
+        <div class="modal-header border-0 pb-0 pt-4 px-4 justify-content-end">
+          <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body px-4 pt-0 pb-3 text-center">
+          <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-25 text-success mb-3"
+               style="width: 64px; height: 64px;">
+            <i class="bi bi-check-lg fs-1"></i>
+          </div>
+
+          <h4 class="modal-title fw-bold mb-2 text-white" id="vendorSignupThankYouModalLabel" style="color: #ffffff;">
+            You're on the List!
+          </h4>
+
+          <p class="text-white-50 mb-4">
+            Thank you<%= info[:name].present? ? ", #{info[:name]}" : "" %>! We received your vendor signup
+            <% if info[:event_title].present? %>
+              for <strong class="text-white"><%= info[:event_title] %></strong><%= info[:event_date].present? ? " (#{info[:event_date]})" : "" %>.
+            <% else %>
+              for the show.
+            <% end %>
+          </p>
+
+          <div class="text-start rounded-3 p-3 border border-secondary" style="background-color: rgba(255, 255, 255, 0.04);">
+            <div class="d-flex gap-3 mb-3">
+              <i class="bi bi-instagram text-warning fs-5 flex-shrink-0"></i>
+              <div class="small">
+                <div class="fw-semibold text-white mb-1">Next Step: Down Payment DM</div>
+                <div class="text-white-50">
+                  We'll DM you
+                  <% if info[:ig_handle].present? %>
+                    at <span class="font-monospace text-info">@<%= info[:ig_handle] %></span>
+                  <% end %>
+                  shortly with down payment details to confirm and lock in your table.
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3">
+              <i class="bi bi-clock-history text-warning fs-5 flex-shrink-0"></i>
+              <div class="small">
+                <div class="fw-semibold text-white mb-1">24-Hour Cancellation Notice</div>
+                <div class="text-white-50">
+                  If something comes up and you can no longer vend, please let us know at least <strong class="text-white">24 hours in advance</strong> so we can offer the spot to another vendor.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="small text-white-50 mt-3 mb-0">
+            Questions or need to adjust your table count? Just reply to our DM.
+          </p>
+        </div>
+
+        <div class="modal-footer border-0 px-4 pb-4 pt-2 justify-content-center">
+          <button type="button" class="btn btn-light px-5 rounded-pill fw-semibold" data-bs-dismiss="modal">
+            Got It
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showVendorSignupModal() {
+      const el = document.getElementById('vendorSignupThankYouModal');
+      if (!el || el.dataset.shown === 'true' || typeof bootstrap === 'undefined') return;
+      el.dataset.shown = 'true';
+      const modal = new bootstrap.Modal(el);
+      modal.show();
+    }
+
+    document.addEventListener('DOMContentLoaded', showVendorSignupModal);
+    document.addEventListener('turbo:load', showVendorSignupModal);
+  </script>
+<% end %>

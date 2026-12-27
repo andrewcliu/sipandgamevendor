@@ -23,7 +23,13 @@ class VendorSignupsController < ApplicationController
       @vendor.deposit_paid = 0
 
       if @vendor.save
-        redirect_to root_path, notice: "Thanks! Your vendor signup for #{@event.title} has been submitted."
+        flash[:vendor_signup_success] = {
+          name: @vendor.name&.titleize,
+          ig_handle: @vendor.ig_handle,
+          event_title: @event.title,
+          event_date: @event.date&.strftime("%b %-d, %Y")
+        }
+        redirect_to root_path
       else
         render :new, status: :unprocessable_entity
       end

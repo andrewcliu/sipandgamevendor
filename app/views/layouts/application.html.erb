@@ -179,11 +179,12 @@
     <% end %>
 
     <main class="container flex-grow-1">
-      <div id="flash">
-        <% flash.each do |key, value| %>
-          <div class="flash <%= key %>"><%= value %></div>
-        <% end %>
-      </div>
+      <% flash.each do |type, message| %>
+        <% next if type.to_s == "vendor_signup_success" %>
+        <div class="alert ...">
+          <%= message %>
+        </div>
+      <% end %>
       <%= yield %>
     </main>
 
