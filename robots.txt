@@ -12,4 +12,4 @@ Allow: /sponsors/new
 Allow: /attendees/new
 Allow: /attendee_session/new
 
-Sitemap: https://sipandgame.com/sitemap.xml
+Sitemap: https://www.sipandgame.com/sitemap.xml

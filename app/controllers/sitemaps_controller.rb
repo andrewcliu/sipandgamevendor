@@ -6,6 +6,8 @@ class SitemapsController < ApplicationController
       gallery_url,
       all_about_sip_url,
       events_url,
+      directory_vendors_url,
+      new_vendor_session_url,
       new_sponsor_url,
       new_attendee_session_url,
       new_attendee_url
@@ -13,5 +15,9 @@ class SitemapsController < ApplicationController
 
     @events = Event.order(date: :desc)
     @pages += @events.map { |event| event_url(event) }
+
+    respond_to do |format|
+      format.xml
+    end
   end
 end
