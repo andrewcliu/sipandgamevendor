@@ -35,8 +35,10 @@ class Vendor < ApplicationRecord
     "Lorcana",
     "Digimon",
     "Sports",
+    "Dragon Ball Z",
     "Union Arena",
-    "Weiss Schwarz"
+    "Weiss Schwarz",
+    "Comics"
   ].freeze
 
   PROFILE_SYNC_FIELDS = %i[
