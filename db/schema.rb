@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_27_001311) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_28_000220) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -49,6 +49,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_27_001311) do
     t.integer "max_vendors"
     t.boolean "allow_vendor_signup", default: false, null: false
     t.boolean "show_to_non_admins", default: false, null: false
+    t.time "start_time"
+    t.time "end_time"
+    t.string "address"
     t.index ["checkin_code"], name: "index_events_on_checkin_code", unique: true
   end
 

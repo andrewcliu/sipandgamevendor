@@ -21,15 +21,30 @@
       <%= f.date_field :date, class: "form-control", required: true %>
     </div>
 
-    <div class="col-12 col-md-8">
-      <%= f.label :location, class: "form-label fw-bold" %>
-      <%= f.text_field :location, class: "form-control", placeholder: "e.g., Pacific Lighthouse" %>
+    <div class="col-12 col-md-4">
+      <%= f.label :start_time, "Start Time (optional)", class: "form-label fw-bold" %>
+      <%= f.time_field :start_time, class: "form-control" %>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <%= f.label :end_time, "End Time (optional)", class: "form-label fw-bold" %>
+      <%= f.time_field :end_time, class: "form-control" %>
     </div>
 
     <div class="col-12 col-md-4">
       <%= f.label :checkin_code, "Check-In Code", class: "form-label fw-bold" %>
       <%= f.text_field :checkin_code, class: "form-control", placeholder: "e.g., 1028" %>
       <div class="form-text">Entered manually by attendees in person.</div>
+    </div>
+
+    <div class="col-12 col-md-5">
+      <%= f.label :location, class: "form-label fw-bold" %>
+      <%= f.text_field :location, class: "form-control", placeholder: "e.g., Pacific Lighthouse" %>
+    </div>
+
+    <div class="col-12 col-md-7">
+      <%= f.label :address, "Address (optional)", class: "form-label fw-bold" %>
+      <%= f.text_field :address, class: "form-control", placeholder: "e.g., 1051 Marina Village Pkwy, Alameda, CA 94501" %>
     </div>
 
     <div class="col-12 col-md-4">
