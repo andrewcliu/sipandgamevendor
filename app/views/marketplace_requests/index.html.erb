@@ -7,8 +7,10 @@
     <p class="text-white-50 mb-3">
       Only verified vendors can view full details and member contact info.
     </p>
-    <%= link_to new_marketplace_request_path, class: "btn btn-warning text-dark fw-semibold btn-sm px-4" do %>
-      <i class="fa-solid fa-plus me-1"></i>Post Request
+    <% if !(defined?(vendor_logged_in?) && vendor_logged_in?) && session[:vendor_id].blank? %>
+      <%= link_to new_marketplace_request_path, class: "btn btn-warning text-dark fw-semibold btn-sm px-4" do %>
+        <i class="fa-solid fa-plus me-1"></i>Post Request
+      <% end %>
     <% end %>
   </div>
 
