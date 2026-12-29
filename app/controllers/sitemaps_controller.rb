@@ -5,6 +5,7 @@ class SitemapsController < ApplicationController
       tcg_locations_url,
       gallery_url,
       all_about_sip_url,
+      marketplace_requests_url,
       events_url,
       directory_vendors_url,
       new_vendor_session_url,
