@@ -8,7 +8,7 @@ class MarketplaceRequestsController < ApplicationController
     @requests = MarketplaceRequest.active
     @requests = @requests.includes(:attendee) if @can_view_contact
     @requests = @requests.where(request_type: params[:type]) if %w[wtb wts].include?(params[:type])
-    @requests = @requests.where(game: params[:game]) if params[:game].present?
+    @requests = @requests.where("LOWER(TRIM(game)) = ?", params[:game].strip.downcase) if params[:game].present?
   end
 
   def new
@@ -61,10 +61,17 @@ class MarketplaceRequestsController < ApplicationController
                             end
   end
 
+  def logged_in_vendor
+    @logged_in_vendor ||= if respond_to?(:current_vendor) && current_vendor.present?
+                            current_vendor
+                          elsif session[:vendor_id].present?
+                            Vendor.find_by(id: session[:vendor_id])
+                          end
+  end
+
   def vendor_or_admin?
-    (respond_to?(:current_vendor) && current_vendor.present?) ||
-      (respond_to?(:current_user) && current_user&.admin?) ||
-      session[:vendor_id].present?
+    (logged_in_vendor.present? && logged_in_vendor.show_on_directory?) ||
+      (respond_to?(:current_user) && current_user&.admin?)
   end
 
   def set_request

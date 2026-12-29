@@ -23,7 +23,7 @@ class AttendeesController < ApplicationController
 
     @is_owner = logged_in_attendee_id.present? && logged_in_attendee_id.to_i == @attendee.id
 
-    @can_view_contact = (respond_to?(:current_vendor) && current_vendor.present?) ||
+    @can_view_contact = (logged_in_vendor.present? && logged_in_vendor.show_on_directory?) ||
                         (respond_to?(:current_user) && current_user&.admin?)
 
     @marketplace_requests = if @is_owner
@@ -32,6 +32,7 @@ class AttendeesController < ApplicationController
                               @attendee.marketplace_requests.active
                             end
   end
+
   def new
     @attendee = Attendee.new
   end
@@ -48,11 +49,13 @@ class AttendeesController < ApplicationController
 
   def edit
   end
+
   def destroy
     @attendee = Attendee.find(params[:id])
     @attendee.destroy
     redirect_to attendees_path, notice: "Attendee deleted."
   end
+
   def update
     # Profile edits (username, ig_handle, email) never overwrite the PIN
     if @attendee.update(profile_params)
@@ -79,6 +82,14 @@ class AttendeesController < ApplicationController
   end
 
   private
+
+  def logged_in_vendor
+    @logged_in_vendor ||= if respond_to?(:current_vendor) && current_vendor.present?
+                            current_vendor
+                          elsif session[:vendor_id].present?
+                            Vendor.find_by(id: session[:vendor_id])
+                          end
+  end
 
   def require_admin
     return if current_user.present?

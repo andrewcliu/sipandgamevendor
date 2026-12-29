@@ -67,10 +67,13 @@
           </div>
 
           <!-- Opt-In Directory Checkbox -->
-          <div class="form-check form-switch p-3 rounded border border-secondary bg-black bg-opacity-25 mt-2 mb-4">
+          <div class="form-check form-switch p-3 rounded border border-warning border-opacity-50 bg-black bg-opacity-25 mt-2 mb-4">
             <%= f.check_box :show_on_directory, class: "form-check-input ms-0 me-2", role: "switch" %>
-            <%= f.label :show_on_directory, "Display my vendor info on the Sip & Game website", class: "form-check-label fw-bold text-warning" %>
-            <div class="form-text text-white-50">
+            <%= f.label :show_on_directory, "Display my vendor info on the Sip & Game website (Required for Marketplace access)", class: "form-check-label fw-bold text-warning" %>
+            <div class="form-text text-white-50 mt-1">
+              <i class="fa-solid fa-lock-open text-warning me-1"></i>
+              You must make your vendor profile public to view full details and member contact info on the
+              <strong class="text-white">Community Request Board / Marketplace</strong>.
               Leave unchecked if you'd like to keep this info private.
             </div>
           </div>
