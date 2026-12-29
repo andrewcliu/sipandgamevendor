@@ -31,25 +31,25 @@
       <meta name="description" content="Browse upcoming Sip and Game Expo trading card shows and pop-ups across Alameda, the Bay Area, and Sacramento. Free admission, free parking, and community giveaways.">
       <meta name="keywords" content="upcoming card shows Bay Area, Alameda card show schedule, Sacramento card shows, Pokemon TCG events near me, free admission card show, Sip and Game Expo, vendor tables Bay Area">
     <% elsif controller_name == 'marketplace_requests' %>
-      <title><%= content_for(:title) || "Community Request Board & Marketplace | Sip and Game" %></title>
-      <meta name="description" content="Post Want-to-Buy (WTB) or bulk offload (WTS) requests for local NorCal TCG vendors on Sip and Game.">
-      <meta name="keywords" content="TCG marketplace Bay Area, Pokemon bulk buyer Alameda, Sacramento TCG trade board, Sip and Game marketplace, WTB WTS trading cards">
+      <title><%= content_for(:title) || "TCG Marketplace: Buy & Sell with Verified Vendors | Sip and Game" %></title>
+      <meta name="description" content="Post Want-to-Buy (WTB) or Want-to-Sell (WTS) trading card requests to connect directly with verified Bay Area and Sacramento TCG vendors on Sip and Game.">
+      <meta name="keywords" content="TCG marketplace Bay Area, verified TCG vendors, Pokemon bulk buyer Alameda, Sacramento TCG trade board, Sip and Game marketplace, WTB WTS trading cards, sell Pokemon cards Bay Area">
     <% elsif controller_name == 'vendors' && params[:action] == 'directory' %>
       <title><%= content_for(:title) || "TCG Vendor Directory | Sip and Game" %></title>
       <meta name="description" content="Explore the Sip and Game vendor directory featuring Pokémon, One Piece, Gundam, Magic: The Gathering, Riftbound, and Naruto sellers across our Bay Area and Sacramento card shows.">
       <meta name="keywords" content="TCG vendor directory, Sip and Game vendors, Bay Area card show vendors, Alameda card show vendors, Sacramento TCG vendors, Pokemon card sellers Bay Area, One Piece TCG vendors, Magic The Gathering vendors">
     <% elsif controller_name == 'vendor_sessions' %>
       <title><%= content_for(:title) || "Vendor Login & Portal | Sip and Game" %></title>
-      <meta name="description" content="Sign in to the Sip and Game vendor portal to view your show history, manage your table profile, and appear in our public Bay Area and Sacramento vendor directory.">
+      <meta name="description" content="Sign in to the Sip and Game vendor portal to view your show history, manage your table profile, access the member marketplace, and appear in our public Bay Area and Sacramento vendor directory.">
       <meta name="keywords" content="Sip and Game vendor login, vendor portal, card show vendor sign in, TCG vendor tables, Sip and Game Expo vendors">
     <% elsif controller_name == 'attendee_sessions' || (controller_name == 'attendees' && params[:action] == 'new') %>
       <title><%= content_for(:title) || "Attendee Check-In & Login | Sip and Game" %></title>
-      <meta name="description" content="Sign in or register for Sip and Game event check-ins to track your attendance, earn monthly top-attendee perks, and enter monthly giveaways.">
-      <meta name="keywords" content="Sip and Game check-in, TCG event check-in, Sip and Game Expo rewards, monthly giveaways, card show attendee login">
+      <meta name="description" content="Sign in or register for Sip and Game to check in at events, earn monthly perks and giveaways, and post WTB/WTS requests to verified TCG vendors on the marketplace.">
+      <meta name="keywords" content="Sip and Game check-in, TCG event check-in, Sip and Game Expo rewards, monthly giveaways, card show attendee login, TCG marketplace">
     <% else %>
-      <title><%= content_for(:title) || "Sip and Game | Bay Area & Sacramento TCG Card Shows & Boba" %></title>
-      <meta name="description" content="Sip and Game hosts free-admission TCG card shows and pop-ups across Alameda, the Bay Area, and Carmichael with Pokémon, One Piece, Magic, boba, and monthly giveaways.">
-      <meta name="keywords" content="Sip and Game, Bay Area card shows, Alameda TCG events, Carmichael gaming cafe, boba tea, Pokemon TCG near me, One Piece TCG near me, Magic near me, free entry card show, Sacramento TCG events">
+      <title><%= content_for(:title) || "Sip and Game | Bay Area & Sacramento TCG Card Shows, Marketplace & Boba" %></title>
+      <meta name="description" content="Sip and Game hosts free-admission TCG card shows and pop-ups across Alameda, the Bay Area, and Carmichael with Pokémon, One Piece, Magic, boba, monthly giveaways, and a verified-vendor WTB/WTS marketplace.">
+      <meta name="keywords" content="Sip and Game, Bay Area card shows, Alameda TCG events, Carmichael gaming cafe, boba tea, Pokemon TCG near me, One Piece TCG near me, Magic near me, free entry card show, Sacramento TCG events, TCG marketplace Bay Area">
     <% end %>
 
     <meta name="viewport" content="width=device-width,initial-scale=1">
