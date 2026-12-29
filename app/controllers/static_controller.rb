@@ -34,7 +34,7 @@ class StaticController < ApplicationController
         description: "Boba & tabletop gaming lounge serving the Sacramento area.",
         website_url: "https://sipandgametcg.com",
         website_label: "sipandgametcg.com",
-        ig_handle: "sipandgame.expo",
+        ig_handle: "sipandgame",
         icon: "bi-cup-straw"
       },
       {
