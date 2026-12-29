@@ -3,7 +3,6 @@
   <head>
 
     <% unless Rails.env.development? || Rails.env.test? || logged_in? %>
-
       <!-- Google tag (gtag.js) -->
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-97WGCFJR9E"></script>
       <script>
@@ -31,6 +30,10 @@
       <title><%= content_for(:title) || "Upcoming TCG Card Shows & Events | Sip and Game" %></title>
       <meta name="description" content="Browse upcoming Sip and Game Expo trading card shows and pop-ups across Alameda, the Bay Area, and Sacramento. Free admission, free parking, and community giveaways.">
       <meta name="keywords" content="upcoming card shows Bay Area, Alameda card show schedule, Sacramento card shows, Pokemon TCG events near me, free admission card show, Sip and Game Expo, vendor tables Bay Area">
+    <% elsif controller_name == 'marketplace_requests' %>
+      <title><%= content_for(:title) || "Community Request Board & Marketplace | Sip and Game" %></title>
+      <meta name="description" content="Post Want-to-Buy (WTB) or bulk offload (WTS) requests for local NorCal TCG vendors on Sip and Game.">
+      <meta name="keywords" content="TCG marketplace Bay Area, Pokemon bulk buyer Alameda, Sacramento TCG trade board, Sip and Game marketplace, WTB WTS trading cards">
     <% elsif controller_name == 'vendors' && params[:action] == 'directory' %>
       <title><%= content_for(:title) || "TCG Vendor Directory | Sip and Game" %></title>
       <meta name="description" content="Explore the Sip and Game vendor directory featuring Pokémon, One Piece, Gundam, Magic: The Gathering, Riftbound, and Naruto sellers across our Bay Area and Sacramento card shows.">
@@ -48,13 +51,13 @@
       <meta name="description" content="Sip and Game hosts free-admission TCG card shows and pop-ups across Alameda, the Bay Area, and Carmichael with Pokémon, One Piece, Magic, boba, and monthly giveaways.">
       <meta name="keywords" content="Sip and Game, Bay Area card shows, Alameda TCG events, Carmichael gaming cafe, boba tea, Pokemon TCG near me, One Piece TCG near me, Magic near me, free entry card show, Sacramento TCG events">
     <% end %>
+
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-
     <meta name="author" content="Sip and Game">
     <meta name="robots" content="index, follow">
-
     <meta name="theme-color" content="#1b1f2b">
+
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
@@ -76,80 +79,118 @@
   </head>
 
   <body>
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
-      <div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top border-bottom border-secondary border-opacity-25 py-2"
+         style="background-color: rgba(20, 23, 32, 0.96); backdrop-filter: blur(8px);">
+      <div class="container">
 
-        <a class="navbar-brand d-lg-none" href="/">
-          <%= image_tag('logo.png', {style:'width:125px;', alt:'sip and game logo'}) %>
+        <!-- Brand Logo (Mobile + Desktop) -->
+        <a class="navbar-brand d-flex align-items-center py-0" href="/">
+          <%= image_tag('logo.png', { style: 'height: 36px; width: auto;', alt: 'sip and game logo' }) %>
         </a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler border-secondary border-opacity-50 shadow-none"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse justify-content-center" id="mainNavbar">
-          <div class="text-center">
-            <ul class="navbar-nav d-inline-flex align-items-lg-center gap-lg-2">
+        <div class="collapse navbar-collapse" id="mainNavbar">
+          <!-- Primary Links -->
+          <ul class="navbar-nav mx-auto align-items-lg-center gap-1 my-3 my-lg-0 text-center">
+            <li class="nav-item">
+              <%= link_to "Home", root_path,
+                    class: "nav-link px-3 rounded-pill small text-uppercase #{current_page?(root_path) ? 'active bg-white bg-opacity-10 text-warning' : 'text-light'}",
+                    'aria-current': ('page' if current_page?(root_path)) %>
+            </li>
 
-              <li class="nav-item">
-                <%= link_to "HOME".html_safe, root_path, class: "nav-link #{'active' if current_page?(root_path)}", 'aria-current': ('page' if current_page?(root_path)) %>
-              </li>
+            <li class="nav-item">
+              <%= link_to "Locations", tcg_locations_path,
+                    class: "nav-link px-3 rounded-pill small text-uppercase #{current_page?(tcg_locations_path) ? 'active bg-white bg-opacity-10 text-warning' : 'text-light'}" %>
+            </li>
 
-              <li class="nav-item">
-                <%= link_to 'TCG LOCATIONS', tcg_locations_path, class: "nav-link #{'active' if current_page?(tcg_locations_path)}" %>
-              </li>
+            <li class="nav-item">
+              <%= link_to "Vendors", directory_vendors_path,
+                    class: "nav-link px-3 rounded-pill small text-uppercase #{current_page?(directory_vendors_path) ? 'active bg-white bg-opacity-10 text-warning' : 'text-light'}" %>
+            </li>
 
-              <li class="nav-item">
-                <%= link_to 'VENDORS', directory_vendors_path, class: "nav-link #{'active' if current_page?(directory_vendors_path)}" %>
-              </li>
-
-              <li class="nav-item">
-                <%= link_to 'GALLERY', gallery_path, class: "nav-link #{'active' if current_page?(gallery_path)}" %>
-              </li>
-
-              <li class="nav-item">
-                <%= link_to 'ABOUT US', all_about_sip_path, class: "nav-link #{'active' if current_page?(all_about_sip_path)}" %>
-              </li>
-
-              <% if logged_in? %>
-                <li class="nav-item">
-                  <%= link_to "DASHBOARD".html_safe, dashboard_path, class: "nav-link #{'active' if current_page?(dashboard_path)}", 'aria-current': ('page' if current_page?(dashboard_path)) %>
-                </li>
-
-                <li class="nav-item">
-                  <%= button_to "SIGN OUT", logout_path, method: :delete, class: "btn btn-danger btn-sm" %>
-                </li>
-              <% elsif attendee_logged_in? %>
-                <li class="nav-item">
-                  <%= link_to "MY EVENTS", attendee_path(current_attendee), class: "nav-link #{'active' if current_page?(attendee_path(current_attendee))}" %>
-                </li>
-
-                <li class="nav-item">
-                  <%= button_to "LOG OUT", attendee_session_path, method: :delete, class: "btn btn-outline-danger btn-sm" %>
-                </li>
-              <% elsif vendor_logged_in? %>
-                <li class="nav-item">
-                  <%= link_to "MY PROFILE", vendor_path(current_vendor), class: "nav-link #{'active' if current_page?(vendor_path(current_vendor))}" %>
-                </li>
-
-                <li class="nav-item">
-                  <%= button_to "VENDOR LOG OUT", vendor_session_path, method: :delete, class: "btn btn-outline-danger btn-sm" %>
-                </li>
-              <% else %>
-                <li class="nav-item">
-                  <%= link_to 'ATTENDEE LOGIN', new_attendee_session_path, class: "nav-link #{'active' if current_page?(new_attendee_session_path)}" %>
-                </li>
-
-                <li class="nav-item">
-                  <%= link_to 'VENDOR LOGIN', new_vendor_session_path, class: "nav-link #{'active' if current_page?(new_vendor_session_path)}" %>
-                </li>
-
-                <li class="nav-item">
-                  <%= link_to 'ATTENDEE REGISTER', new_attendee_path, class: "nav-link text-warning #{'active' if current_page?(new_attendee_path)}" %>
-                </li>
+            <li class="nav-item">
+              <%= link_to marketplace_requests_path,
+                    class: "nav-link px-3 rounded-pill small text-uppercase #{controller_name == 'marketplace_requests' ? 'active bg-warning bg-opacity-25 text-warning' : 'text-light'}" do %>
+                <i class="bi bi-arrow-left-right me-1"></i>Marketplace
               <% end %>
+            </li>
 
-            </ul>
+            <li class="nav-item">
+              <%= link_to "Gallery", gallery_path,
+                    class: "nav-link px-3 rounded-pill small text-uppercase #{current_page?(gallery_path) ? 'active bg-white bg-opacity-10 text-warning' : 'text-light'}" %>
+            </li>
+
+            <li class="nav-item">
+              <%= link_to "About", all_about_sip_path,
+                    class: "nav-link px-3 rounded-pill small text-uppercase #{current_page?(all_about_sip_path) ? 'active bg-white bg-opacity-10 text-warning' : 'text-light'}" %>
+            </li>
+          </ul>
+
+          <!-- Account / Auth Actions -->
+          <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center justify-content-center gap-2 pb-2 pb-lg-0">
+            <% if logged_in? %>
+              <%= link_to dashboard_path,
+                    class: "btn btn-sm btn-outline-light rounded-pill px-3 #{current_page?(dashboard_path) ? 'active' : ''}" do %>
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+              <% end %>
+              <%= button_to "Sign Out", logout_path,
+                    method: :delete,
+                    class: "btn btn-sm btn-danger rounded-pill px-3 w-100" %>
+
+            <% elsif attendee_logged_in? %>
+              <%= link_to attendee_path(current_attendee),
+                    class: "btn btn-sm btn-outline-light rounded-pill px-3 #{current_page?(attendee_path(current_attendee)) ? 'active' : ''}" do %>
+                <i class="bi bi-person-circle me-1 text-warning"></i>My Profile
+              <% end %>
+              <%= button_to "Log Out", attendee_session_path,
+                    method: :delete,
+                    class: "btn btn-sm btn-outline-danger rounded-pill px-3 w-100" %>
+
+            <% elsif vendor_logged_in? %>
+              <%= link_to vendor_path(current_vendor),
+                    class: "btn btn-sm btn-outline-light rounded-pill px-3 #{current_page?(vendor_path(current_vendor)) ? 'active' : ''}" do %>
+                <i class="bi bi-shop me-1 text-warning"></i>My Profile
+              <% end %>
+              <%= button_to "Log Out", vendor_session_path,
+                    method: :delete,
+                    class: "btn btn-sm btn-outline-danger rounded-pill px-3 w-100" %>
+
+            <% else %>
+              <div class="dropdown text-center">
+                <button class="btn btn-sm btn-outline-light rounded-pill px-3 dropdown-toggle w-100"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                  <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-lg-end border-secondary border-opacity-50 shadow-lg rounded-3 mt-2">
+                  <li>
+                    <%= link_to new_attendee_session_path, class: "dropdown-item py-2 small" do %>
+                      <i class="bi bi-person me-2 text-info"></i>Attendee/Member Login
+                    <% end %>
+                  </li>
+                  <li>
+                    <%= link_to new_vendor_session_path, class: "dropdown-item py-2 small" do %>
+                      <i class="bi bi-shop me-2 text-warning"></i>Vendor Login
+                    <% end %>
+                  </li>
+                </ul>
+              </div>
+
+              <%= link_to new_attendee_path,
+                    class: "btn btn-sm btn-warning text-dark rounded-pill px-3" do %>
+                <i class="bi bi-person-plus-fill me-1"></i>Attendee/Member Register
+              <% end %>
+            <% end %>
           </div>
         </div>
 
@@ -205,6 +246,9 @@
                 <%= link_to "Vendors", directory_vendors_path, class: "text-light text-decoration-none" %>
               </li>
               <li class="mb-2">
+                <%= link_to "Marketplace", marketplace_requests_path, class: "text-light text-decoration-none" %>
+              </li>
+              <li class="mb-2">
                 <a href="/gallery" class="text-light text-decoration-none">Gallery</a>
               </li>
               <li class="mb-2">
@@ -212,10 +256,10 @@
               </li>
               <% if attendee_logged_in? %>
                 <li class="mb-2">
-                  <%= link_to "My Events", attendee_path(current_attendee), class: "text-light text-decoration-none" %>
+                  <%= link_to "My Profile", attendee_path(current_attendee), class: "text-light text-decoration-none" %>
                 </li>
                 <li class="mb-2">
-                  <%= button_to "Attendee Log Out", attendee_session_path, method: :delete, class: "btn btn-link text-danger text-decoration-none p-0 border-0 align-baseline" %>
+                  <%= button_to "Attendee/Member Log Out", attendee_session_path, method: :delete, class: "btn btn-link text-danger text-decoration-none p-0 border-0 align-baseline" %>
                 </li>
               <% elsif vendor_logged_in? %>
                 <li class="mb-2">
@@ -226,13 +270,13 @@
                 </li>
               <% elsif !logged_in? %>
                 <li class="mb-2">
-                  <%= link_to "Attendee Login", new_attendee_session_path, class: "text-light text-decoration-none" %>
+                  <%= link_to "Attendee/Member Login", new_attendee_session_path, class: "text-light text-decoration-none" %>
                 </li>
                 <li class="mb-2">
                   <%= link_to "Vendor Login", new_vendor_session_path, class: "text-light text-decoration-none" %>
                 </li>
                 <li class="mb-2">
-                  <%= link_to "Attendee Register", new_attendee_path, class: "text-warning text-decoration-none" %>
+                  <%= link_to "Attendee/Member Register", new_attendee_path, class: "text-warning text-decoration-none" %>
                 </li>
               <% end %>
             </ul>

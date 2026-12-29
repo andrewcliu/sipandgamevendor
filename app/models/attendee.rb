@@ -1,4 +1,5 @@
 class Attendee < ApplicationRecord
+  has_many :marketplace_requests, dependent: :destroy
   has_secure_password :pin # Lets you use attendee.pin= and attendee.authenticate_pin(...)
 
   has_many :check_ins, dependent: :destroy

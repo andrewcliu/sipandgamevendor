@@ -42,7 +42,19 @@ class VendorsController < ApplicationController
   end
 
   def show
-    # @vendor is already loaded by require_vendor_owner_or_admin
+    @vendor = Vendor.find(params[:id])
+    @is_vendor_owner = (vendor_logged_in? && current_vendor&.id == @vendor.id) || current_user&.admin?
+
+    vendor_games = Array(@vendor.card_games_list).map { |g| g.to_s.strip.downcase }.reject(&:blank?)
+
+    @matching_requests = if @is_vendor_owner && vendor_games.any?
+                           MarketplaceRequest.active
+                                             .includes(:attendee)
+                                             .where("LOWER(TRIM(game)) IN (?)", vendor_games)
+                                             .limit(12)
+                         else
+                           MarketplaceRequest.none
+                         end
     @vendor_history = if @vendor.ig_handle.present?
                         Vendor.includes(:event)
                               .where("LOWER(ig_handle) = ?", @vendor.ig_handle.downcase)

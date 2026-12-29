@@ -1,0 +1,75 @@
+<%= form_with model: @request, local: true do |f| %>
+  <% if @request.errors.any? %>
+    <div class="alert alert-danger rounded-3 small mb-3">
+      <div class="fw-semibold mb-1">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+        Please fix the following:
+      </div>
+      <ul class="mb-0 ps-3">
+        <% @request.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-12 col-md-6">
+      <%= f.label :request_type, "What are you posting?", class: "form-label small fw-bold text-white" %>
+      <%= f.select :request_type,
+            [["Want to Buy (WTB)", "wtb"], ["Want to Sell / Offload Bulk (WTS)", "wts"]],
+            {},
+            class: "form-select bg-dark text-white border-secondary" %>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <%= f.label :game, "Game", class: "form-label small fw-bold text-white" %>
+      <%= f.select :game,
+            MarketplaceRequest::GAMES,
+            { prompt: "Select a game" },
+            class: "form-select bg-dark text-white border-secondary",
+            required: true %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :title, "Short Title", class: "form-label small fw-bold text-white" %>
+      <%= f.text_field :title,
+            class: "form-control bg-dark text-white border-secondary",
+            placeholder: "e.g., LP/NM Giratina V Alt Art or ~2,000 modern bulk cards",
+            required: true,
+            maxlength: 80 %>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <%= f.label :budget_or_ask, "Budget / Asking Price (optional)", class: "form-label small fw-bold text-white" %>
+      <%= f.number_field :budget_or_ask,
+            step: "0.01",
+            min: 0,
+            class: "form-control bg-dark text-white border-secondary",
+            placeholder: "e.g., 150" %>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <%= f.label :area, "Your Area (optional)", class: "form-label small fw-bold text-white" %>
+      <%= f.text_field :area,
+            class: "form-control bg-dark text-white border-secondary",
+            placeholder: "e.g., Alameda / Oakland / Sacramento" %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :details, "Details (optional)", class: "form-label small fw-bold text-white" %>
+      <%= f.text_area :details,
+            rows: 4,
+            class: "form-control bg-dark text-white border-secondary",
+            placeholder: "Condition, sets, cash/trade preference, etc." %>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <%= f.submit @request.new_record? ? "Post Request" : "Save Changes",
+          class: "btn btn-warning text-dark fw-semibold rounded-pill px-4" %>
+    <%= link_to "Cancel",
+          @request.persisted? ? attendee_path(@request.attendee) : marketplace_requests_path,
+          class: "btn btn-outline-light rounded-pill px-4" %>
+  </div>
+<% end %>

@@ -173,6 +173,116 @@
     </div>
   </div>
 
+  <!-- Matching Member Requests -->
+  <% if @is_vendor_owner || (vendor_logged_in? && current_vendor&.id == @vendor.id) || current_user&.admin? %>
+    <div class="card bg-dark text-white border border-secondary shadow-sm overflow-hidden mb-4">
+      <div class="card-header bg-black bg-opacity-25 text-white border-secondary py-3 d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="mb-0 fw-normal">
+            <i class="fa-solid fa-right-left me-2 text-warning"></i>Matching Member Requests
+          </h5>
+          <span class="badge bg-warning text-dark"><%= @matching_requests&.size || 0 %></span>
+        </div>
+
+        <%= link_to "View Full Board",
+              marketplace_requests_path,
+              class: "btn btn-sm btn-outline-light rounded-pill px-3" %>
+      </div>
+
+      <div class="card-body">
+        <!-- Disclaimer -->
+        <div class="alert bg-black bg-opacity-50 border border-secondary text-white-50 small rounded-3 mb-3">
+          <i class="fa-solid fa-circle-info text-warning me-2"></i>
+          <strong class="text-white">Disclaimer:</strong>
+          Sip and Game only facilitates introductions between members and vendors and is not liable for any deals, authenticity, payments, or meetups. Always meet in a public location and inspect items in person.
+        </div>
+
+        <% if @matching_requests.present? %>
+          <div class="row row-cols-1 row-cols-md-2 g-3">
+            <% @matching_requests.each do |req| %>
+              <% member = req.attendee %>
+              <% handle = member&.ig_handle.to_s.delete_prefix("@").strip %>
+
+              <div class="col">
+                <div class="h-100 rounded-3 p-3 border border-secondary border-opacity-50 d-flex flex-column"
+                     style="background-color: rgba(255, 255, 255, 0.04);">
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <div class="d-flex flex-wrap gap-1">
+                      <% if req.request_type == "wtb" %>
+                        <span class="badge rounded-pill bg-success">WTB</span>
+                      <% else %>
+                        <span class="badge rounded-pill bg-warning text-dark">WTS / Bulk</span>
+                      <% end %>
+                      <span class="badge rounded-pill bg-dark border border-secondary text-light"><%= req.game %></span>
+                    </div>
+                    <small class="text-white-50"><%= time_ago_in_words(req.created_at) %> ago</small>
+                  </div>
+
+                  <h4 class="fs-6 fw-semibold text-white mb-1"><%= req.title %></h4>
+
+                  <% if req.budget_or_ask.present? %>
+                    <p class="small text-info fw-semibold mb-2">
+                      <%= req.request_type == "wtb" ? "Budget:" : "Asking:" %>
+                      $<%= number_with_precision(req.budget_or_ask, precision: 2, strip_insignificant_zeros: true) %>
+                    </p>
+                  <% end %>
+
+                  <% if req.details.present? %>
+                    <p class="small text-white-50 mb-2"><%= simple_format(req.details, {}, wrapper_tag: "span") %></p>
+                  <% end %>
+
+                  <% if req.area.present? %>
+                    <p class="small text-light mb-3">
+                      <i class="fa-solid fa-location-dot text-warning me-1"></i><%= req.area %>
+                    </p>
+                  <% end %>
+
+                  <div class="mt-auto pt-2">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2 small">
+                      <span class="text-white-50">
+                        <i class="fa-solid fa-user text-info me-1"></i>
+                        <%= member&.username.presence || "Member" %>
+                      </span>
+                      <% if handle.present? %>
+                        <span class="font-monospace text-warning">@<%= handle %></span>
+                      <% end %>
+                    </div>
+
+                    <div class="d-grid">
+                      <% if handle.present? %>
+                        <a href="https://instagram.com/<%= handle %>"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-sm btn-warning text-dark fw-semibold rounded-pill">
+                          <i class="fa-brands fa-instagram me-1"></i>DM @<%= handle %>
+                        </a>
+                      <% elsif member&.email.present? %>
+                        <a href="mailto:<%= member.email %>" class="btn btn-sm btn-outline-info rounded-pill">
+                          <i class="fa-solid fa-envelope me-1"></i>Email Member
+                        </a>
+                      <% else %>
+                        <div class="text-center small text-white-50 border border-secondary border-opacity-50 rounded-pill py-1">
+                          No contact info listed
+                        </div>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center text-white-50 py-4">
+            <i class="fa-solid fa-inbox fs-2 d-block mb-2 opacity-50"></i>
+            <p class="small mb-0">
+              No active member requests match your profile games right now.
+            </p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
   <!-- Event History Table -->
   <div class="card bg-dark text-white border border-secondary shadow-sm overflow-hidden">
     <div class="card-header bg-black bg-opacity-25 text-white border-secondary py-3">

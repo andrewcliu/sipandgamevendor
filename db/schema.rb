@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_28_000220) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_29_005725) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -53,6 +53,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_28_000220) do
     t.time "end_time"
     t.string "address"
     t.index ["checkin_code"], name: "index_events_on_checkin_code", unique: true
+  end
+
+  create_table "marketplace_requests", force: :cascade do |t|
+    t.bigint "attendee_id", null: false
+    t.string "request_type", null: false
+    t.string "game", null: false
+    t.string "title", null: false
+    t.text "details"
+    t.decimal "budget_or_ask", precision: 10, scale: 2
+    t.string "area"
+    t.string "status", default: "open", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["attendee_id"], name: "index_marketplace_requests_on_attendee_id"
+    t.index ["game"], name: "index_marketplace_requests_on_game"
+    t.index ["request_type"], name: "index_marketplace_requests_on_request_type"
+    t.index ["status", "expires_at"], name: "index_marketplace_requests_on_status_and_expires_at"
   end
 
   create_table "sponsors", force: :cascade do |t|
@@ -98,5 +116,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_28_000220) do
 
   add_foreign_key "check_ins", "attendees"
   add_foreign_key "check_ins", "events"
+  add_foreign_key "marketplace_requests", "attendees"
   add_foreign_key "vendors", "events"
 end

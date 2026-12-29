@@ -15,7 +15,11 @@ Rails.application.routes.draw do
     resources :vendor_signups, only: [:new, :create]
     resources :check_ins, only: [:index, :new, :create, :destroy]
   end
-
+  resources :marketplace_requests, path: "marketplace" do
+    member do
+      patch :mark_fulfilled
+    end
+  end
   # Attendee login / logout
   resource :attendee_session, only: [:new, :create, :destroy]
 

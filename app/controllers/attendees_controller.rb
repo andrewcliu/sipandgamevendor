@@ -11,9 +11,27 @@ class AttendeesController < ApplicationController
   end
 
   def show
+    @attendee = Attendee.find(params[:id])
     @check_ins = @attendee.check_ins.includes(:event).order(checked_in_at: :desc)
-  end
 
+    logged_in_attendee_id =
+      if respond_to?(:current_attendee) && current_attendee.present?
+        current_attendee.id
+      else
+        session[:attendee_id]
+      end
+
+    @is_owner = logged_in_attendee_id.present? && logged_in_attendee_id.to_i == @attendee.id
+
+    @can_view_contact = (respond_to?(:current_vendor) && current_vendor.present?) ||
+                        (respond_to?(:current_user) && current_user&.admin?)
+
+    @marketplace_requests = if @is_owner
+                              @attendee.marketplace_requests.order(created_at: :desc)
+                            else
+                              @attendee.marketplace_requests.active
+                            end
+  end
   def new
     @attendee = Attendee.new
   end
