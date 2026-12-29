@@ -9,7 +9,7 @@
     </p>
     <% if !(defined?(vendor_logged_in?) && vendor_logged_in?) && session[:vendor_id].blank? %>
       <%= link_to new_marketplace_request_path, class: "btn btn-warning text-dark fw-semibold btn-sm px-4" do %>
-        <i class="fa-solid fa-plus me-1"></i>Post Request
+        <i class="fa-solid fa-plus me-1"></i>Create a Post
       <% end %>
     <% end %>
   </div>
