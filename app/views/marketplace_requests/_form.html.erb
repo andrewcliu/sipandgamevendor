@@ -65,11 +65,20 @@
     </div>
   </div>
 
+  <%
+    cancel_path = if @request.persisted? && @request.attendee.present?
+                    attendee_path(@request.attendee)
+                  elsif @request.persisted? && @request.vendor.present?
+                    vendor_path(@request.vendor)
+                  else
+                    marketplace_requests_path
+                  end
+  %>
   <div class="d-flex flex-wrap gap-2 mt-4">
     <%= f.submit @request.new_record? ? "Post Request" : "Save Changes",
           class: "btn btn-warning text-dark fw-semibold rounded-pill px-4" %>
     <%= link_to "Cancel",
-          @request.persisted? ? attendee_path(@request.attendee) : marketplace_requests_path,
+          cancel_path,
           class: "btn btn-outline-light rounded-pill px-4" %>
   </div>
 <% end %>

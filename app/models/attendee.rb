@@ -8,8 +8,10 @@ class Attendee < ApplicationRecord
   before_validation :normalize_fields
 
   validates :username, presence: true, uniqueness: { case_sensitive: false }
+  validates :ig_handle, uniqueness: { case_sensitive: false, allow_blank: true }
   validates :pin, format: { with: /\A\d{4,6}\z/, message: "must be 4 to 6 digits" }, if: -> { pin.present? }
   validate :ig_handle_or_email_present
+  validate :ig_handle_not_used_by_vendor
 
   generates_token_for :pin_reset, expires_in: 15.minutes do
     pin_digest&.last(10)
@@ -20,12 +22,20 @@ class Attendee < ApplicationRecord
   def normalize_fields
     self.username = username&.strip&.downcase
     self.email = email&.strip&.downcase.presence
-    self.ig_handle = ig_handle&.strip&.delete_prefix("@")&.downcase.presence
+    self.ig_handle = ig_handle&.strip&.delete_prefix("@")&.strip&.downcase.presence
   end
 
   def ig_handle_or_email_present
     if ig_handle.blank? && email.blank?
       errors.add(:base, "Please provide an Instagram handle or email")
+    end
+  end
+
+  def ig_handle_not_used_by_vendor
+    return if ig_handle.blank?
+
+    if Vendor.where("LOWER(TRIM(BOTH '@' FROM COALESCE(ig_handle, ''))) = ?", ig_handle).exists?
+      errors.add(:ig_handle, "belongs to a vendor account and cannot be used for an attendee. Please DM @sipandgame and create vendor PIN to enter vendor side dashboard.")
     end
   end
 end

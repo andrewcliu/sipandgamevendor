@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_29_005725) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_30_220602) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -21,6 +21,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_005725) do
     t.string "pin_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index "lower(btrim((ig_handle)::text, '@'::text))", name: "index_attendees_on_normalized_ig_handle", unique: true, where: "((ig_handle IS NOT NULL) AND (btrim((ig_handle)::text) <> ''::text))"
     t.index ["email"], name: "index_attendees_on_email", unique: true, where: "((email IS NOT NULL) AND ((email)::text <> ''::text))"
     t.index ["ig_handle"], name: "index_attendees_on_ig_handle", unique: true, where: "((ig_handle IS NOT NULL) AND ((ig_handle)::text <> ''::text))"
     t.index ["username"], name: "index_attendees_on_username", unique: true
@@ -56,7 +57,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_005725) do
   end
 
   create_table "marketplace_requests", force: :cascade do |t|
-    t.bigint "attendee_id", null: false
+    t.bigint "attendee_id"
     t.string "request_type", null: false
     t.string "game", null: false
     t.string "title", null: false
@@ -67,10 +68,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_005725) do
     t.datetime "expires_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "vendor_id"
     t.index ["attendee_id"], name: "index_marketplace_requests_on_attendee_id"
     t.index ["game"], name: "index_marketplace_requests_on_game"
     t.index ["request_type"], name: "index_marketplace_requests_on_request_type"
     t.index ["status", "expires_at"], name: "index_marketplace_requests_on_status_and_expires_at"
+    t.index ["vendor_id"], name: "index_marketplace_requests_on_vendor_id"
   end
 
   create_table "sponsors", force: :cascade do |t|
@@ -117,5 +120,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_005725) do
   add_foreign_key "check_ins", "attendees"
   add_foreign_key "check_ins", "events"
   add_foreign_key "marketplace_requests", "attendees"
+  add_foreign_key "marketplace_requests", "vendors"
   add_foreign_key "vendors", "events"
 end

@@ -45,6 +45,8 @@ class AttendeesController < ApplicationController
     else
       render :new, status: :unprocessable_entity
     end
+  rescue ActiveRecord::StatementInvalid => e
+    handle_vendor_ig_violation(e, :new)
   end
 
   def edit
@@ -63,6 +65,8 @@ class AttendeesController < ApplicationController
     else
       render :edit, status: :unprocessable_entity
     end
+  rescue ActiveRecord::StatementInvalid => e
+    handle_vendor_ig_violation(e, :edit)
   end
 
   def edit_pin
@@ -82,6 +86,16 @@ class AttendeesController < ApplicationController
   end
 
   private
+
+  def handle_vendor_ig_violation(error, template)
+    if error.message.include?("prevent_vendor_ig_handle_on_attendees") ||
+       error.message.include?("belongs to a vendor")
+      @attendee.errors.add(:ig_handle, "belongs to a vendor account and cannot be used for an attendee.")
+      render template, status: :unprocessable_entity
+    else
+      raise error
+    end
+  end
 
   def logged_in_vendor
     @logged_in_vendor ||= if respond_to?(:current_vendor) && current_vendor.present?

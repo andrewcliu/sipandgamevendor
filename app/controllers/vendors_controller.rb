@@ -47,14 +47,48 @@ class VendorsController < ApplicationController
 
     vendor_games = Array(@vendor.card_games_list).map { |g| g.to_s.strip.downcase }.reject(&:blank?)
 
-    @matching_requests = if @is_vendor_owner && vendor_games.any?
-                           MarketplaceRequest.active
-                                             .includes(:attendee)
-                                             .where("LOWER(TRIM(game)) IN (?)", vendor_games)
-                                             .limit(12)
+    can_view_requests = (@is_vendor_owner && @vendor.show_on_directory?) || current_user&.admin?
+
+    @matching_requests =
+      if can_view_requests && vendor_games.any?
+        scope = MarketplaceRequest.active
+                                  .includes(:attendee, :vendor)
+                                  .where("LOWER(TRIM(game)) IN (?)", vendor_games)
+
+        vendor_ig = @vendor.ig_handle.to_s.delete_prefix("@").strip.downcase
+        own_vendor_ids = if vendor_ig.present?
+                           Vendor.where(
+                             "LOWER(TRIM(REPLACE(COALESCE(ig_handle, ''), '@', ''))) = ?",
+                             vendor_ig
+                           ).pluck(:id)
                          else
-                           MarketplaceRequest.none
+                           [@vendor.id]
                          end
+        own_vendor_ids << @vendor.id unless own_vendor_ids.include?(@vendor.id)
+
+        scope = scope.where("vendor_id IS NULL OR vendor_id NOT IN (?)", own_vendor_ids)
+
+        if vendor_ig.present?
+          matching_attendee_ids = Attendee.where(
+            "LOWER(TRIM(REPLACE(COALESCE(ig_handle, ''), '@', ''))) = ?",
+            vendor_ig
+          ).pluck(:id)
+
+          if matching_attendee_ids.any?
+            scope = scope.where("attendee_id IS NULL OR attendee_id NOT IN (?)", matching_attendee_ids)
+          end
+        end
+
+        current_member_id = (respond_to?(:current_attendee) && current_attendee&.id) || session[:attendee_id]
+        if current_member_id.present?
+          scope = scope.where("attendee_id IS NULL OR attendee_id != ?", current_member_id.to_i)
+        end
+
+        scope.limit(12)
+      else
+        MarketplaceRequest.none
+      end
+
     @vendor_history = if @vendor.ig_handle.present?
                         Vendor.includes(:event)
                               .where("LOWER(ig_handle) = ?", @vendor.ig_handle.downcase)
@@ -88,6 +122,7 @@ class VendorsController < ApplicationController
   def edit_pin
     @vendor = Vendor.find(params[:id])
   end
+
   def directory
     opted_in = Vendor.includes(:event)
                      .where(show_on_directory: true)
@@ -114,6 +149,7 @@ class VendorsController < ApplicationController
       end
     end
   end
+
   def update_pin
     @vendor = Vendor.find(params[:id])
     new_pin = params.dig(:vendor, :pin).to_s.strip
@@ -198,25 +234,27 @@ class VendorsController < ApplicationController
       render :edit, status: :unprocessable_entity
     end
   end
+
   def update_override_rate
-      @vendor = Vendor.find(params[:id])
-      raw = params.dig(:vendor, :override_rate).to_s.strip
-      new_rate = raw.present? ? raw.to_f : nil
+    @vendor = Vendor.find(params[:id])
+    raw = params.dig(:vendor, :override_rate).to_s.strip
+    new_rate = raw.present? ? raw.to_f : nil
 
-      if new_rate.present? && new_rate < 0
-        redirect_to vendors_path, alert: "Override rate cannot be negative."
-        return
-      end
-
-      Vendor.where("LOWER(ig_handle) = ?", @vendor.ig_handle.to_s.downcase)
-            .update_all(override_rate: new_rate)
-
-      if new_rate.present?
-        redirect_to vendors_path, notice: "Override rate set to $#{'%.2f' % new_rate} for @#{@vendor.ig_handle}."
-      else
-        redirect_to vendors_path, notice: "Override cleared for @#{@vendor.ig_handle}. Reverted to computed tier rate."
-      end
+    if new_rate.present? && new_rate < 0
+      redirect_to vendors_path, alert: "Override rate cannot be negative."
+      return
     end
+
+    Vendor.where("LOWER(ig_handle) = ?", @vendor.ig_handle.to_s.downcase)
+          .update_all(override_rate: new_rate)
+
+    if new_rate.present?
+      redirect_to vendors_path, notice: "Override rate set to $#{'%.2f' % new_rate} for @#{@vendor.ig_handle}."
+    else
+      redirect_to vendors_path, notice: "Override cleared for @#{@vendor.ig_handle}. Reverted to computed tier rate."
+    end
+  end
+
   private
 
   def set_event

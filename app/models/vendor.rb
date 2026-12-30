@@ -8,7 +8,7 @@ class Vendor < ApplicationRecord
   before_validation :append_self_signup_note, if: -> { self_signup }
   before_save :normalize_urls
   after_commit :sync_profile_and_pin_to_siblings, on: :update
-
+  has_many :marketplace_requests, dependent: :destroy
   attr_accessor :self_signup
 
   validates :ig_handle, uniqueness: { scope: :event_id, case_sensitive: false }, allow_blank: true

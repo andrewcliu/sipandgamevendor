@@ -1,13 +1,22 @@
 <div class="py-4 text-light">
   <!-- Centered Header -->
+  <%
+    active_vendor = if defined?(current_vendor) && current_vendor.present?
+                      current_vendor
+                    elsif session[:vendor_id].present?
+                      Vendor.find_by(id: session[:vendor_id])
+                    end
+    is_vendor_session = active_vendor.present?
+    can_post = !is_vendor_session || active_vendor.show_on_directory?
+  %>
   <div class="text-center mb-4">
     <h2 class="title text-white mb-2">
       <i class="fa-solid fa-right-left text-warning me-2"></i>SG Marketplace
     </h2>
     <p class="text-white-50 mb-3">
-      Only verified vendors can view full details and member contact info.
+      Only verified vendors with a public profile can view full details, contact info, and post listings.
     </p>
-    <% if !(defined?(vendor_logged_in?) && vendor_logged_in?) && session[:vendor_id].blank? %>
+    <% if can_post %>
       <%= link_to new_marketplace_request_path, class: "btn btn-warning text-dark btn-sm px-4" do %>
         <i class="fa-solid fa-plus me-1"></i>Create a Post
       <% end %>
@@ -71,14 +80,18 @@
   <% if @requests.any? %>
     <div class="row g-3" id="marketplaceGrid">
       <% @requests.each do |req| %>
-        <% is_owner = defined?(current_attendee) && current_attendee&.id == req.attendee_id %>
-        <% show_full_details = @can_view_contact || is_owner %>
-        <% member = req.attendee if @can_view_contact %>
-        <% handle = member&.ig_handle.to_s.delete_prefix("@").strip %>
-        <% search_text = [req.title, req.game, req.request_type, (req.area if show_full_details)].compact.join(" ").downcase %>
+        <%
+          is_owner = (defined?(current_attendee) && current_attendee.present? && req.attendee_id == current_attendee.id) ||
+                     (active_vendor.present? && req.vendor_id == active_vendor.id)
+          show_full_details = @can_view_contact || is_owner
+          handle = req.poster_ig_handle if @can_view_contact
+          poster_email = req.poster_email if @can_view_contact
+          poster_name = req.poster_name if @can_view_contact
+          search_text = [req.title, req.game, req.request_type, (req.area if show_full_details), ("vendor" if req.vendor_id.present?)].compact.join(" ").downcase
+        %>
 
-        <div class="col-12 col-md-6 col-lg-4 marketplace-card" data-search="<%= search_text %>">
-          <div class="card bg-dark text-white border border-secondary shadow-sm h-100">
+        <div class="col-12 col-md-6 col-lg-4 marketplace-card masonry-item" data-search="<%= search_text %>">
+          <div class="card bg-dark text-white border border-secondary shadow-sm">
             <div class="card-body d-flex flex-column">
               <!-- Header -->
               <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
@@ -93,9 +106,9 @@
                        class="text-warning text-decoration-none font-monospace small">
                       <i class="fa-brands fa-instagram me-1"></i>@<%= handle %>
                     </a>
-                  <% elsif @can_view_contact && member&.username.present? %>
+                  <% elsif @can_view_contact && poster_name.present? %>
                     <span class="text-white-50 small">
-                      <i class="fa-solid fa-user me-1 text-info"></i><%= member.username %>
+                      <i class="fa-solid fa-user me-1 text-info"></i><%= poster_name %>
                     </span>
                   <% end %>
                 </div>
@@ -111,6 +124,9 @@
                   <span class="badge bg-warning text-dark">WTS / Bulk</span>
                 <% end %>
                 <span class="badge bg-warning text-dark"><%= req.game %></span>
+                <% if req.vendor_id.present? %>
+                  <span class="badge bg-info text-dark">Vendor</span>
+                <% end %>
               </div>
 
               <!-- Details (Vendors, Admins & Owner Only) -->
@@ -174,13 +190,13 @@
                     </a>
                   <% end %>
 
-                  <% if member&.email.present? %>
-                    <a href="mailto:<%= member.email %>" class="text-light text-decoration-none">
+                  <% if poster_email.present? %>
+                    <a href="mailto:<%= poster_email %>" class="text-light text-decoration-none">
                       <i class="fa-solid fa-envelope me-1 text-warning"></i>Email
                     </a>
                   <% end %>
 
-                  <% if handle.blank? && member&.email.blank? %>
+                  <% if handle.blank? && poster_email.blank? %>
                     <span class="text-white-50">No contact info listed</span>
                   <% end %>
 
@@ -210,13 +226,40 @@
   <% end %>
 </div>
 
+<script src="https://unpkg.com/imagesloaded@5/imagesloaded.pkgd.min.js" defer></script>
+<script src="https://unpkg.com/masonry-layout@4/dist/masonry.pkgd.min.js" defer></script>
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
+  function initMarketplaceMasonry() {
+    const grid = document.getElementById("marketplaceGrid");
+    if (!grid || typeof Masonry === "undefined") return;
+
+    if (grid.masonryInstance) {
+      grid.masonryInstance.destroy();
+    }
+
+    const msnry = new Masonry(grid, {
+      itemSelector: ".masonry-item",
+      percentPosition: true,
+      horizontalOrder: true
+    });
+
+    grid.masonryInstance = msnry;
+
+    if (typeof imagesLoaded === "function") {
+      imagesLoaded(grid, function () {
+        msnry.layout();
+      });
+    }
+  }
+
+  function initMarketplaceSearch() {
     const input = document.getElementById("marketplaceSearch");
+    const grid = document.getElementById("marketplaceGrid");
     const cards = document.querySelectorAll(".marketplace-card");
     const emptyMsg = document.getElementById("marketplaceNoResults");
-    if (!input) return;
+    if (!input || input.dataset.bound === "true") return;
 
+    input.dataset.bound = "true";
     input.addEventListener("input", () => {
       const q = input.value.trim().toLowerCase();
       let visible = 0;
@@ -230,6 +273,20 @@
       if (emptyMsg) {
         emptyMsg.classList.toggle("d-none", visible > 0);
       }
+
+      if (grid && grid.masonryInstance) {
+        grid.masonryInstance.layout();
+      }
     });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initMarketplaceMasonry();
+    initMarketplaceSearch();
+  });
+
+  document.addEventListener("turbo:load", () => {
+    initMarketplaceMasonry();
+    initMarketplaceSearch();
   });
 </script>
