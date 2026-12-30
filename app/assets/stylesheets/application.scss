@@ -243,7 +243,88 @@ footer {
 .fc-event-time {
   display: block;
 }
+.spotlight-card {
+  max-width: 620px;
+  background: linear-gradient(135deg, rgba(18, 22, 34, 0.92), rgba(30, 26, 42, 0.88));
+  border: 1px solid rgba(255, 193, 7, 0.35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+}
 
+.spotlight-avatar-ring {
+  width: 60px;
+  height: 60px;
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spotlight-avatar-img,
+.spotlight-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #141720;
+  object-fit: cover;
+}
+
+.spotlight-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1d2233;
+  color: #ffc107;
+  font-weight: 700;
+  font-size: 1.35rem;
+}
+
+.spotlight-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffc107;
+}
+
+.spotlight-game-pill {
+  font-size: 0.72rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e9ecef;
+}
+
+.spotlight-btn {
+  background: linear-gradient(90deg, #ffc107, #ffda6a);
+  color: #141720;
+  border: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.spotlight-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(255, 193, 7, 0.35);
+  color: #141720;
+}
+
+.spotlight-cta {
+  width: 100%;
+}
+
+.spotlight-cta .spotlight-btn {
+  width: 100%;
+}
+
+@media (min-width: 576px) {
+  .spotlight-cta,
+  .spotlight-cta .spotlight-btn {
+    width: auto;
+  }
+}
 /* Event Calendar Row & Pokédex Theme */
 .event-calendar-row {
   row-gap: 18px;

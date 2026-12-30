@@ -197,26 +197,103 @@
       </div>
     </nav>
 
-    <% unless params[:action] == 'expo' %>
-      <% if params[:controller].to_s == 'static' and not params[:action].to_s == 'dashboard' %>
-        <div id="header">
-          <div>
-            <%= image_tag('logo.png', alt:'sip and game logo') %>
+    <% if params[:controller].to_s == 'static' && params[:action].to_s != 'dashboard' %>
+      <div id="header">
+        <div>
+          <%= image_tag('logo.png', alt:'sip and game logo') %>
 
-            <% if params[:action] == 'boba_tea_menu' %>
-              <h1 class='title'> FOOD & BEVERAGE <br> <span class='notes'> MENU </span></h1>
-            <% elsif params[:action] == 'gallery' %>
-              <h1 class="title">
-                DRINK, EAT, GAME <br> <span class='notes'> MAKE MEMORIES </span>
-              </h1>
-            <% else %>
-              <h1 class='title'>
-                DRINK, EAT, GAME <br> <span class='notes'> REPEAT </span>
-              </h1>
-            <% end %>
-          </div>
+          <% if params[:action] == 'boba_tea_menu' %>
+            <h1 class='title'> FOOD & BEVERAGE <br> <span class='notes'> MENU </span></h1>
+          <% elsif params[:action] == 'gallery' %>
+            <h1 class="title">
+              DRINK, EAT, GAME <br> <span class='notes'> MAKE MEMORIES </span>
+            </h1>
+          <% else %>
+            <h1 class='title'>
+              DRINK, EAT, GAME <br> <span class='notes'> REPEAT </span>
+            </h1>
+          <% end %>
+
+          <% if current_page?(root_path) && (spotlight = daily_spotlight_vendor).present? %>
+            <% spotlight_handle = spotlight.ig_handle.delete_prefix("@") %>
+            <% spotlight_event = spotlight.event %>
+            <% spotlight_name = spotlight.name.present? ? spotlight.name.titleize : "@#{spotlight_handle}" %>
+            <% spotlight_initial = spotlight_name.delete_prefix("@").first&.upcase || "V" %>
+            <% spotlight_avatar = spotlight.respond_to?(:avatar_url) && spotlight.avatar_url.present? ? spotlight.avatar_url : nil %>
+
+            <div class="container mt-4 px-3">
+              <div class="spotlight-card mx-auto text-start rounded-4 p-3 p-md-4 position-relative">
+                <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3">
+                  <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1 w-100">
+                    <a href="https://instagram.com/<%= spotlight_handle %>"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="spotlight-avatar-ring flex-shrink-0 text-decoration-none">
+                      <% if spotlight_avatar %>
+                        <img src="<%= spotlight_avatar %>"
+                             alt="<%= spotlight_name %>"
+                             class="spotlight-avatar-img"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <span class="spotlight-avatar-fallback" style="display: none;"><%= spotlight_initial %></span>
+                      <% else %>
+                        <span class="spotlight-avatar-fallback"><%= spotlight_initial %></span>
+                      <% end %>
+                    </a>
+
+                    <div class="min-w-0 flex-grow-1">
+                      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="spotlight-eyebrow">
+                          <i class="bi bi-stars me-1"></i>Vendor Spotlight
+                        </span>
+                        <% if spotlight_event.present? %>
+                          <span class="text-white-50 small">
+                            &middot; <%= spotlight_event.date.strftime("%b %-d") %>
+                          </span>
+                        <% end %>
+                      </div>
+
+                      <div class="fw-bold text-white fs-5 lh-sm text-truncate">
+                        <%= spotlight_name %>
+                      </div>
+
+                      <div class="d-flex flex-wrap align-items-center gap-2 mt-1 small">
+                        <a href="https://instagram.com/<%= spotlight_handle %>"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="font-monospace text-warning text-decoration-none">
+                          @<%= spotlight_handle %>
+                        </a>
+                        <% if spotlight_event.present? %>
+                          <span class="text-white-50">
+                            at <%= link_to spotlight_event.title, event_path(spotlight_event), class: "text-info text-decoration-none fw-medium" %>
+                          </span>
+                        <% end %>
+                      </div>
+
+                      <% if spotlight.respond_to?(:card_games_list) && spotlight.card_games_list.any? %>
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                          <% spotlight.card_games_list.first(3).each do |game| %>
+                            <span class="spotlight-game-pill"><%= game %></span>
+                          <% end %>
+                        </div>
+                      <% end %>
+                    </div>
+                  </div>
+
+                  <div class="spotlight-cta flex-shrink-0">
+                    <a href="https://instagram.com/<%= spotlight_handle %>"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn spotlight-btn rounded-pill px-4 py-2 fw-semibold small text-nowrap">
+                      <i class="bi bi-instagram me-1"></i>Follow
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
         </div>
-      <% end %>
+      </div>
     <% end %>
 
     <main class="container flex-grow-1">
