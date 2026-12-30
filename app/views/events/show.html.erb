@@ -139,6 +139,10 @@
                     <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2 border border-success-subtle hover-status-badge" title="Click to edit vendor">
                       <i class="bi bi-check-circle-fill me-1 small"></i> Fully Paid
                     </span>
+                  <% elsif safe_deposit > 0 %>
+                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-2 border border-info-subtle hover-status-badge" title="Click to edit vendor">
+                      <i class="bi bi-check2-circle me-1 small"></i> Deposit Received
+                    </span>
                   <% else %>
                     <span class="badge rounded-pill bg-warning-subtle text-warning px-3 py-2 border border-warning-subtle hover-status-badge" style="color: #856404 !important;" title="Click to edit vendor">
                       <i class="bi bi-clock me-1 small"></i> Balance Due
@@ -218,4 +222,4 @@
       $("#searchableTable").append(row);
     });
   });
-</script>   
+</script>
