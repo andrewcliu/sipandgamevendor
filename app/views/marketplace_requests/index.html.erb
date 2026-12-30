@@ -8,7 +8,7 @@
       Only verified vendors can view full details and member contact info.
     </p>
     <% if !(defined?(vendor_logged_in?) && vendor_logged_in?) && session[:vendor_id].blank? %>
-      <%= link_to new_marketplace_request_path, class: "btn btn-warning text-dark fw-semibold btn-sm px-4" do %>
+      <%= link_to new_marketplace_request_path, class: "btn btn-warning text-dark btn-sm px-4" do %>
         <i class="fa-solid fa-plus me-1"></i>Create a Post
       <% end %>
     <% end %>
@@ -42,13 +42,13 @@
           <div class="d-flex flex-wrap gap-2 justify-content-md-end">
             <%= link_to "All",
                   marketplace_requests_path(game: params[:game]),
-                  class: "btn btn-sm #{params[:type].blank? ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary text-light'}" %>
+                  class: "btn btn-sm #{params[:type].blank? ? 'btn-warning text-dark' : 'btn-outline-secondary text-light'}" %>
             <%= link_to "WTB",
                   marketplace_requests_path(type: "wtb", game: params[:game]),
-                  class: "btn btn-sm #{params[:type] == 'wtb' ? 'btn-success fw-semibold' : 'btn-outline-secondary text-light'}" %>
+                  class: "btn btn-sm #{params[:type] == 'wtb' ? 'btn-success' : 'btn-outline-secondary text-light'}" %>
             <%= link_to "WTS / Bulk",
                   marketplace_requests_path(type: "wts", game: params[:game]),
-                  class: "btn btn-sm #{params[:type] == 'wts' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary text-light'}" %>
+                  class: "btn btn-sm #{params[:type] == 'wts' ? 'btn-warning text-dark' : 'btn-outline-secondary text-light'}" %>
           </div>
         </div>
       </div>
@@ -56,12 +56,12 @@
       <div class="d-flex flex-wrap gap-2">
         <%= link_to "All Games",
               marketplace_requests_path(type: params[:type]),
-              class: "btn btn-sm #{params[:game].blank? ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary text-light'}" %>
+              class: "btn btn-sm #{params[:game].blank? ? 'btn-warning text-dark' : 'btn-outline-secondary text-light'}" %>
 
         <% Vendor::CARD_GAME_OPTIONS.each do |game| %>
           <%= link_to game,
                 marketplace_requests_path(type: params[:type], game: game),
-                class: "btn btn-sm #{params[:game].to_s.casecmp?(game) ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary text-light'}" %>
+                class: "btn btn-sm #{params[:game].to_s.casecmp?(game) ? 'btn-warning text-dark' : 'btn-outline-secondary text-light'}" %>
         <% end %>
       </div>
     </div>
@@ -169,7 +169,7 @@
                     <a href="https://instagram.com/<%= handle %>"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="text-warning text-decoration-none fw-semibold">
+                       class="text-warning text-decoration-none">
                       <i class="fa-brands fa-instagram me-1"></i>DM @<%= handle %>
                     </a>
                   <% end %>
