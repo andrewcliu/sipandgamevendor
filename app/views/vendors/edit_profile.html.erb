@@ -1,88 +1,114 @@
-<div class="row justify-content-center py-3 py-md-4">
-  <div class="col-12 col-md-10 col-lg-8">
-    <div class="card bg-dark text-white border border-secondary shadow-sm overflow-hidden">
-      <div class="card-header bg-black bg-opacity-25 border-secondary py-3">
-        <h1 class="h5 mb-0">
+<div class="dash container py-4 py-md-5 text-white">
+  <!-- Top Bar / Header -->
+  <div class="dash-topbar d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3 pb-4 mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <%= image_tag('transparent_logo.png',
+            class: 'dash-logo flex-shrink-0',
+            alt: 'Sip & Game Logo') %>
+      <div class="dash-divider d-none d-sm-block"></div>
+      <div>
+        <div class="dash-eyebrow">Vendor Portal</div>
+        <h1 class="h4 text-white mb-0">
           <i class="fa-solid fa-pen-to-square me-2 text-warning"></i>
-          Edit My Vendor Profile (@<%= @vendor.ig_handle %>)
+          Edit My Vendor Profile <span class="font-monospace text-info fs-6 ms-1">@<%= @vendor.ig_handle %></span>
         </h1>
       </div>
+    </div>
 
-      <div class="card-body p-3 p-md-4">
-        <%= form_with model: @vendor, url: vendor_profile_path, method: :patch, local: true do |f| %>
-          <!-- Vendor / Display Name -->
-          <div class="mb-3">
-            <%= f.label :name, "Vendor / Display Name", class: "form-label fw-bold text-light" %>
-            <%= f.text_field :name, class: "form-control", placeholder: "e.g., Aly Express Cards" %>
-            <div class="form-text text-white-50">
-              This name appears on your vendor profile and in the public directory.
-            </div>
-          </div>
+    <div class="d-flex flex-wrap gap-2">
+      <%= link_to vendor_path(@vendor), class: "btn btn-dark btn-sm px-3 py-2 dash-btn-ghost" do %>
+        <i class="fa-solid fa-arrow-left me-1 text-white-50"></i>Back to Profile
+      <% end %>
+    </div>
+  </div>
 
-          <!-- Card Games Checkboxes -->
-          <div class="mb-3">
-            <label class="form-label fw-bold text-light d-block">Trading Card Games</label>
-            <div class="row g-2">
-              <% Vendor::CARD_GAME_OPTIONS.each do |game| %>
-                <div class="col-6 col-md-4">
-                  <div class="form-check">
-                    <%= check_box_tag "vendor[card_games][]", game, @vendor.card_games_list.include?(game),
-                          id: "card_game_#{game.parameterize}", class: "form-check-input" %>
-                    <%= label_tag "card_game_#{game.parameterize}", game, class: "form-check-label text-light small" %>
-                  </div>
-                </div>
-              <% end %>
-            </div>
-          </div>
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+      <div class="dash-panel overflow-hidden">
+        <div class="dash-panel-header px-3 px-md-4 py-3">
+          <h2 class="h6 text-white mb-0">Profile Details &amp; Directory Visibility</h2>
+        </div>
 
-          <!-- Website & Social Media -->
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <%= f.label :website_url, "Website", class: "form-label fw-bold text-light" %>
-              <%= f.text_field :website_url, class: "form-control", placeholder: "yourshop.com" %>
-            </div>
-            <div class="col-md-6 mb-3">
-              <%= f.label :facebook_url, "Facebook Page", class: "form-label fw-bold text-light" %>
-              <%= f.text_field :facebook_url, class: "form-control", placeholder: "facebook.com/yourpage" %>
-            </div>
-            <div class="col-md-6 mb-3">
-              <%= f.label :tiktok_handle, "TikTok Handle", class: "form-label fw-bold text-light" %>
-              <div class="input-group">
-                <span class="input-group-text">@</span>
-                <%= f.text_field :tiktok_handle, class: "form-control", placeholder: "yourtiktok" %>
+        <div class="p-3 p-md-4">
+          <%= form_with model: @vendor, url: vendor_profile_path, method: :patch, local: true do |f| %>
+            <!-- Vendor / Display Name -->
+            <div class="mb-3">
+              <%= f.label :name, "Vendor / Display Name", class: "dash-kpi-label d-block mb-1" %>
+              <%= f.text_field :name, class: "form-control bg-dark text-white border-secondary border-opacity-50 shadow-none", placeholder: "e.g., Aly Express Cards" %>
+              <div class="form-text text-white-50 small">
+                This name appears on your vendor profile and in the public directory.
               </div>
             </div>
-          </div>
 
-          <!-- Contact Info -->
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <%= f.label :public_email, "Contact Email (optional)", class: "form-label fw-bold text-light" %>
-              <%= f.email_field :public_email, class: "form-control", placeholder: "shop@example.com" %>
+            <!-- Card Games Checkboxes -->
+            <div class="mb-3">
+              <label class="dash-kpi-label d-block mb-2">Trading Card Games</label>
+              <div class="dash-subpanel p-3">
+                <div class="row g-2">
+                  <% Vendor::CARD_GAME_OPTIONS.each do |game| %>
+                    <div class="col-6 col-md-4">
+                      <div class="form-check">
+                        <%= check_box_tag "vendor[card_games][]", game, @vendor.card_games_list.include?(game),
+                              id: "card_game_#{game.parameterize}", class: "form-check-input" %>
+                        <%= label_tag "card_game_#{game.parameterize}", game, class: "form-check-label text-light small" %>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
             </div>
-            <div class="col-md-6 mb-3">
-              <%= f.label :public_phone, "Contact Phone (optional)", class: "form-label fw-bold text-light" %>
-              <%= f.telephone_field :public_phone, class: "form-control", placeholder: "(510) 555-1234" %>
-            </div>
-          </div>
 
-          <!-- Opt-In Directory Checkbox -->
-          <div class="form-check form-switch p-3 rounded border border-warning border-opacity-50 bg-black bg-opacity-25 mt-2 mb-4">
-            <%= f.check_box :show_on_directory, class: "form-check-input ms-0 me-2", role: "switch" %>
-            <%= f.label :show_on_directory, "Display my vendor info on the Sip & Game website (Required for Marketplace access)", class: "form-check-label fw-bold text-warning" %>
-            <div class="form-text text-white-50 mt-1">
-              <i class="fa-solid fa-lock-open text-warning me-1"></i>
-              You must make your vendor profile public to view full details and member contact info on the
-              <strong class="text-white">Community Request Board / Marketplace</strong>.
-              Leave unchecked if you'd like to keep this info private.
+            <!-- Website & Social Media -->
+            <div class="row g-3 mb-1">
+              <div class="col-md-6">
+                <%= f.label :website_url, "Website", class: "dash-kpi-label d-block mb-1" %>
+                <%= f.text_field :website_url, class: "form-control bg-dark text-white border-secondary border-opacity-50 shadow-none", placeholder: "yourshop.com" %>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :facebook_url, "Facebook Page", class: "dash-kpi-label d-block mb-1" %>
+                <%= f.text_field :facebook_url, class: "form-control bg-dark text-white border-secondary border-opacity-50 shadow-none", placeholder: "facebook.com/yourpage" %>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :tiktok_handle, "TikTok Handle", class: "dash-kpi-label d-block mb-1" %>
+                <div class="input-group">
+                  <span class="input-group-text bg-black text-white-50 border-secondary border-opacity-50">@</span>
+                  <%= f.text_field :tiktok_handle, class: "form-control bg-dark text-white border-secondary border-opacity-50 shadow-none", placeholder: "yourtiktok" %>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div class="d-grid gap-2">
-            <%= f.submit "Save Profile", class: "btn btn-success btn-lg fw-bold" %>
-            <%= link_to "Cancel", vendor_path(@vendor), class: "btn btn-outline-light" %>
-          </div>
-        <% end %>
+            <!-- Contact Info -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <%= f.label :public_email, "Contact Email (optional)", class: "dash-kpi-label d-block mb-1" %>
+                <%= f.email_field :public_email, class: "form-control bg-dark text-white border-secondary border-opacity-50 shadow-none", placeholder: "shop@example.com" %>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :public_phone, "Contact Phone (optional)", class: "dash-kpi-label d-block mb-1" %>
+                <%= f.telephone_field :public_phone, class: "form-control bg-dark text-white border-secondary border-opacity-50 shadow-none", placeholder: "(510) 555-1234" %>
+              </div>
+            </div>
+
+            <!-- Opt-In Directory Checkbox -->
+            <div class="dash-subpanel p-3 mt-3 mb-4">
+              <div class="form-check form-switch">
+                <%= f.check_box :show_on_directory, class: "form-check-input", role: "switch" %>
+                <%= f.label :show_on_directory, "Display my vendor info on the Sip & Game website (Required for Marketplace access)", class: "form-check-label text-warning" %>
+              </div>
+              <div class="form-text text-white-50 small mt-2 mb-0">
+                <i class="fa-solid fa-lock-open text-warning me-1"></i>
+                You must make your vendor profile public to view full details and member contact info on the
+                <span class="text-white">Community Request Board / Marketplace</span>.
+                Leave unchecked if you would like to keep this info private.
+              </div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <%= f.submit "Save Profile", class: "btn btn-success btn-lg dash-btn" %>
+              <%= link_to "Cancel", vendor_path(@vendor), class: "btn btn-dark dash-btn-ghost" %>
+            </div>
+          <% end %>
+        </div>
       </div>
     </div>
   </div>

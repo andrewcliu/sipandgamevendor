@@ -65,5 +65,8 @@ class StaticController < ApplicationController
     @past_events = Event.includes(:vendors, :check_ins)
                         .where("date < ?", Date.current)
                         .order(date: :desc)
+    @pending_rewards_count = AttendeeReward.pending.count
+    @claimed_rewards_count = AttendeeReward.claimed.count
+    @top_attendees_preview = Attendee.top_check_ins(5)
   end
 end

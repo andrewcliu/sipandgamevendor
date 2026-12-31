@@ -1,225 +1,246 @@
-<div class="card border-0 bg-light shadow-sm dash" style="margin-top:1rem;">
-  <div class="card-body p-4" style="background-color:#011!important;">
-    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-      <div>
-        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-          <span class="badge bg-primary text-uppercase tracking-wider subtitle">Event Details</span>
-          <% if current_user&.admin? %>
-            <% if @event.show_to_non_admins? %>
-              <span class="badge bg-info text-dark">
-                <i class="bi bi-eye me-1"></i>Visible to Non-Admins
-              </span>
-            <% else %>
-              <span class="badge bg-secondary">
-                <i class="bi bi-eye-slash me-1"></i>Admin Only
-              </span>
-            <% end %>
-          <% end %>
-        </div>
-
-        <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-          <h1 class="display-6 fw-bold text-white mb-0"><%= @event.title %></h1>
-          <% if current_user&.admin? %>
-            <%= link_to edit_event_path(@event), class: "btn btn-sm btn-outline-light" do %>
-              <i class="bi bi-pencil-square me-1"></i>Edit
-            <% end %>
-            <%= link_to event_check_ins_path(@event), class: "btn btn-sm btn-success" do %>
-              <i class="bi bi-check2-circle me-1"></i>Check-Ins (<%= @event.check_ins.count %>)
-            <% end %>
-            <%= button_to event_path(@event),
-                  method: :delete,
-                  form: { class: "d-inline", onsubmit: "return confirm('Delete #{j @event.title}?');" },
-                  class: "btn btn-sm btn-outline-danger" do %>
-              <i class="bi bi-trash3 me-1"></i>Delete
-            <% end %>
-          <% end %>
-        </div>
-
-        <div class="d-flex flex-wrap gap-3 text-light custom-icon-gap small">
-          <span>
-            <i class="bi bi-calendar3 me-1 text-warning"></i>
-            <strong>Date:</strong> <%= @event.date.strftime("%B %d, %Y") %>
-          </span>
-          <span class="d-none d-md-inline text-secondary">|</span>
-          <span>
-            <i class="bi bi-geo-alt-fill me-1 text-warning"></i>
-            <strong>Location:</strong> <%= @event.location %>
-          </span>
-        </div>
-      </div>
-
-      <div class="d-flex flex-wrap gap-2 align-items-stretch">
+<div class="dash container py-4 py-md-5 text-white">
+  <!-- Top Bar / Header -->
+  <div class="dash-topbar d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3 pb-4 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+        <span class="dash-eyebrow mb-0">Event Details</span>
         <% if current_user&.admin? %>
-          <div class="bg-white p-3 rounded border shadow-sm text-end" style="min-width: 140px;">
-            <span class="text-uppercase tracking-wider text-muted fw-bold small d-block mb-1">Check-In Code</span>
-            <h2 class="h4 mb-0 fw-bold font-monospace text-dark">
-              <%= @event.checkin_code.presence || "—" %>
-            </h2>
-          </div>
-
-          <div class="bg-white p-3 rounded border shadow-sm text-end" style="min-width: 140px;">
-            <span class="text-uppercase tracking-wider text-muted fw-bold small d-block mb-1">Vendors / Tables</span>
-            <h2 class="h4 mb-0 fw-bold font-monospace text-dark">
-              <%= @event.vendors.size %><%= @event.max_vendors.present? ? "/#{@event.max_vendors}" : "" %>
-              <small class="text-muted fs-6">(<%= @event.vendors.sum(:total_tables) %>t)</small>
-            </h2>
-          </div>
+          <% if @event.show_to_non_admins? %>
+            <span class="dash-pill dash-pill-info">
+              <i class="bi bi-eye me-1"></i>Visible to Non-Admins
+            </span>
+          <% else %>
+            <span class="dash-pill dash-pill-muted">
+              <i class="bi bi-eye-slash me-1"></i>Admin Only
+            </span>
+          <% end %>
         <% end %>
+      </div>
 
-        <div class="bg-white p-3 rounded border shadow-sm text-end" style="min-width: 180px;">
-          <span class="text-uppercase tracking-wider text-muted fw-bold small d-block mb-1">Total Gross Revenue</span>
-          <h2 class="h4 mb-0 fw-bold font-monospace" style="color:black!important;">
-            <% total_revenue = @event.vendors.sum { |v| v.price.to_f * v.total_tables.to_i } %>
-            <%= number_to_currency(total_revenue) %>
-          </h2>
+      <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+        <h1 class="h4 text-white mb-0"><%= @event.title %></h1>
+        <% if current_user&.admin? %>
+          <%= link_to edit_event_path(@event), class: "btn btn-sm btn-dark dash-btn-ghost px-3" do %>
+            <i class="bi bi-pencil-square me-1 text-warning"></i>Edit
+          <% end %>
+          <%= link_to event_check_ins_path(@event), class: "btn btn-sm btn-success dash-btn px-3" do %>
+            <i class="bi bi-check2-circle me-1"></i>Check-Ins (<%= @event.check_ins.count %>)
+          <% end %>
+          <%= button_to event_path(@event),
+                method: :delete,
+                form: { class: "d-inline", onsubmit: "return confirm('Delete #{j @event.title}?');" },
+                class: "btn btn-sm btn-outline-danger dash-btn px-3" do %>
+            <i class="bi bi-trash3 me-1"></i>Delete
+          <% end %>
+        <% end %>
+      </div>
+
+      <div class="d-flex flex-wrap gap-3 text-white-50 small">
+        <span>
+          <i class="bi bi-calendar3 me-1 text-warning"></i>
+          Date: <span class="text-white"><%= @event.date.strftime("%B %d, %Y") %></span>
+        </span>
+        <span class="d-none d-md-inline text-secondary">|</span>
+        <span>
+          <i class="bi bi-geo-alt-fill me-1 text-warning"></i>
+          Location: <span class="text-white"><%= @event.location %></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 align-items-stretch">
+      <% if current_user&.admin? %>
+        <div class="dash-panel p-3 text-end" style="min-width: 140px;">
+          <span class="dash-kpi-label d-block mb-1">Check-In Code</span>
+          <div class="dash-kpi-value font-monospace text-warning">
+            <%= @event.checkin_code.presence || "-" %>
+          </div>
+        </div>
+
+        <div class="dash-panel p-3 text-end" style="min-width: 155px;">
+          <span class="dash-kpi-label d-block mb-1">Vendors / Tables</span>
+          <div class="dash-kpi-value font-monospace text-white">
+            <%= @event.vendors.size %><%= @event.max_vendors.present? ? "/#{@event.max_vendors}" : "" %>
+            <span class="text-white-50 fs-6">(<%= @event.vendors.sum(:total_tables) %>t)</span>
+          </div>
+        </div>
+      <% end %>
+
+      <div class="dash-panel p-3 text-end" style="min-width: 180px;">
+        <span class="dash-kpi-label d-block mb-1">Total Gross Revenue</span>
+        <div class="dash-kpi-value font-monospace text-info">
+          <% total_revenue = @event.vendors.sum { |v| v.price.to_f * v.total_tables.to_i } %>
+          <%= number_to_currency(total_revenue) %>
         </div>
       </div>
     </div>
   </div>
-</div>
 
-<div class="row align-items-center mt-4 g-3 dash">
-  <div class="col-md-6 col-lg-4">
-    <h3 class="subtitle mb-0">Registered Vendors</h3>
-  </div>
-  <div class="col-md-6 col-lg-8">
-    <div class="input-group">
-      <span class="input-group-text bg-white border-end-0 text-muted">
-        <i class="bi bi-search"></i>
-      </span>
-      <input class="form-control border-start-0 ps-0" id="tableSearch" type="text" placeholder="Search by name or IG handle...">
+  <!-- Registered Vendors Search & Action -->
+  <div class="row align-items-center mb-3 g-3">
+    <div class="col-md-5 col-lg-4">
+      <h2 class="h5 text-white mb-0">Registered Vendors</h2>
+    </div>
+    <div class="col-md-7 col-lg-8">
+      <div class="d-flex flex-column flex-sm-row gap-2">
+        <div class="input-group flex-grow-1">
+          <span class="input-group-text bg-dark border-secondary border-opacity-50 text-white-50">
+            <i class="bi bi-search"></i>
+          </span>
+          <input class="form-control bg-dark text-white border-secondary border-opacity-50 shadow-none"
+                 id="tableSearch"
+                 type="text"
+                 placeholder="Search by name or IG handle...">
+        </div>
+
+        <% if current_user&.admin? || @event.show_to_non_admins? %>
+          <% if @event.vendor_capacity_reached? %>
+            <button type="button" class="btn btn-dark dash-btn-ghost text-white-50 px-3 text-nowrap" disabled>
+              <i class="bi bi-slash-circle me-1"></i>Capacity Full
+            </button>
+          <% else %>
+            <%= link_to new_vendor_path(event_id: @event.id), class: "btn btn-warning text-dark dash-btn px-3 text-nowrap" do %>
+              <i class="bi bi-person-plus me-1"></i>Add Vendor
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="card shadow-sm border-0 overflow-hidden mt-3">
-  <div class="table-responsive" style="max-height: 750px; overflow-y: auto;">
-    <table class="table table-hover align-middle mb-0">
-      <thead class="table-dark sticky-top" style="z-index: 10;">
-        <tr>
-          <th scope="col" id="sortIgHeader" style="cursor: pointer; user-select: none;">
-            Vendor & IG Handle <i class="bi bi-arrow-down-up ms-1 small text-muted" id="sortIcon"></i>
-          </th>
-          <th scope="col" class="text-end">Deposit Paid</th>
-          <th scope="col" class="text-end">Amount Due</th>
-          <th scope="col" class="text-center">Final Status</th>
-          <th scope="col" class="pe-4">Notes</th>
-        </tr>
-      </thead>
-      <tbody id="searchableTable">
-        <% if @event.vendors.any? %>
-          <% @event.vendors.each do |vendor| %>
-            <% total_due = vendor.price.to_f * vendor.total_tables.to_i %>
-            <% safe_deposit = (vendor.deposit_paid.is_a?(TrueClass) || vendor.deposit_paid.is_a?(FalseClass) || vendor.deposit_paid.nil?) ? 0.0 : vendor.deposit_paid.to_f %>
-            <% amount_due = vendor.received_payment ? 0.0 : (total_due - safe_deposit) %>
+  <!-- Registered Vendors Table -->
+  <div class="dash-panel overflow-hidden">
+    <div class="table-responsive" style="max-height: 750px; overflow-y: auto;">
+      <table class="table table-dark table-hover align-middle mb-0 dash-table">
+        <thead class="sticky-top" style="z-index: 10;">
+          <tr>
+            <th scope="col" class="ps-4" id="sortIgHeader" style="cursor: pointer; user-select: none;">
+              Vendor &amp; IG Handle <i class="bi bi-arrow-down-up ms-1 small text-white-50" id="sortIcon"></i>
+            </th>
+            <th scope="col" class="text-end">Deposit Paid</th>
+            <th scope="col" class="text-end">Amount Due</th>
+            <th scope="col" class="text-center">Final Status</th>
+            <th scope="col" class="pe-4">Notes</th>
+          </tr>
+        </thead>
+        <tbody id="searchableTable">
+          <% if @event.vendors.any? %>
+            <% @event.vendors.each do |vendor| %>
+              <% total_due = vendor.price.to_f * vendor.total_tables.to_i %>
+              <% safe_deposit = (vendor.deposit_paid.is_a?(TrueClass) || vendor.deposit_paid.is_a?(FalseClass) || vendor.deposit_paid.nil?) ? 0.0 : vendor.deposit_paid.to_f %>
+              <% amount_due = vendor.received_payment ? 0.0 : (total_due - safe_deposit) %>
+              <% clean_handle = vendor.ig_handle.to_s.delete_prefix("@").strip %>
 
-            <tr>
-              <td data-ig="<%= vendor.ig_handle.to_s.downcase %>">
-                <% if vendor.ig_handle.present? %>
-                  <a href="https://instagram.com/<%= vendor.ig_handle.delete_prefix('@') %>" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-primary">
-                    <i class="bi bi-instagram me-1 small"></i>@<%= vendor.ig_handle.delete_prefix('@') %>
-                  </a>
-                <% else %>
-                  <span class="text-muted small">-</span>
-                <% end %>
-                <span class="text-muted small">(<%= vendor.total_tables.to_i %> <%= 'table'.pluralize(vendor.total_tables.to_i) %>)</span>
-              </td>
-
-              <td class="text-end font-monospace">
-                <%= number_to_currency(vendor.deposit_paid) %>
-              </td>
-
-              <td class="text-end font-monospace fw-bold <%= amount_due > 0 ? 'text-danger' : 'text-muted' %>">
-                <%= number_to_currency(amount_due) %>
-              </td>
-
-              <td class="text-center">
-                <%= link_to edit_vendor_path(vendor), class: "text-decoration-none" do %>
-                  <% if vendor.received_payment %>
-                    <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2 border border-success-subtle hover-status-badge" title="Click to edit vendor">
-                      <i class="bi bi-check-circle-fill me-1 small"></i> Fully Paid
-                    </span>
-                  <% elsif safe_deposit > 0 %>
-                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-2 border border-info-subtle hover-status-badge" title="Click to edit vendor">
-                      <i class="bi bi-check2-circle me-1 small"></i> Deposit Received
-                    </span>
+              <tr>
+                <td class="ps-4 py-3" data-ig="<%= clean_handle.downcase %>">
+                  <% if clean_handle.present? %>
+                    <a href="https://instagram.com/<%= clean_handle %>" target="_blank" rel="noopener noreferrer" class="text-info text-decoration-none dash-inline-link">
+                      <i class="bi bi-instagram me-1 small text-warning"></i>@<%= clean_handle %>
+                    </a>
                   <% else %>
-                    <span class="badge rounded-pill bg-warning-subtle text-warning px-3 py-2 border border-warning-subtle hover-status-badge" style="color: #856404 !important;" title="Click to edit vendor">
-                      <i class="bi bi-clock me-1 small"></i> Balance Due
-                    </span>
+                    <span class="text-white-50 small">-</span>
                   <% end %>
-                <% end %>
+                  <span class="text-white-50 small ms-1">(<%= vendor.total_tables.to_i %> <%= "table".pluralize(vendor.total_tables.to_i) %>)</span>
+                </td>
+
+                <td class="text-end py-3 font-monospace text-light">
+                  <%= number_to_currency(vendor.deposit_paid) %>
+                </td>
+
+                <td class="text-end py-3 font-monospace <%= amount_due > 0 ? 'text-danger' : 'text-white-50' %>">
+                  <%= number_to_currency(amount_due) %>
+                </td>
+
+                <td class="text-center py-3">
+                  <%= link_to edit_vendor_path(vendor), class: "text-decoration-none" do %>
+                    <% if vendor.received_payment %>
+                      <span class="dash-pill dash-pill-success" title="Click to edit vendor">
+                        <i class="bi bi-check-circle-fill me-1 small"></i>Fully Paid
+                      </span>
+                    <% elsif safe_deposit > 0 %>
+                      <span class="dash-pill dash-pill-info" title="Click to edit vendor">
+                        <i class="bi bi-check2-circle me-1 small"></i>Deposit Received
+                      </span>
+                    <% else %>
+                      <span class="dash-pill dash-pill-warning" title="Click to edit vendor">
+                        <i class="bi bi-clock me-1 small"></i>Balance Due
+                      </span>
+                    <% end %>
+                  <% end %>
+                </td>
+
+                <td class="pe-4 py-3 text-white-50 small"><%= vendor.notes.presence || "-" %></td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr id="no-vendors-row">
+              <td colspan="5" class="text-center text-white-50 py-5">
+                <i class="bi bi-people fs-2 mb-2 d-block opacity-50"></i>
+                No vendors registered for this event yet.
               </td>
-              <td class="pe-4 text-secondary"><small><%= vendor.notes %></small></td>
             </tr>
           <% end %>
-        <% else %>
-          <tr id="no-vendors-row">
-            <td colspan="5" class="text-center text-muted py-5">
-              <i class="bi bi-people display-6 mb-2 d-block text-black-50"></i>
-              No vendors registered for this event yet.
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
-<% if current_user&.admin? || @event.show_to_non_admins? %>
-  <% if @event.vendor_capacity_reached? %>
-    <button type="button" class="btn btn-secondary d-inline-flex align-items-center" disabled>
-      <i class="bi bi-slash-circle me-2"></i>Vendor Capacity Full
-    </button>
-  <% else %>
-    <%= link_to new_vendor_path(event_id: @event.id), class: 'btn btn-dark d-inline-flex align-items-center' do %>
-      <i class="bi bi-person-plus me-2"></i>Add New Vendor
-    <% end %>
-  <% end %>
-<% end %>
+<script>
+  (function() {
+    if (window.__eventShowTableHandlersBound) return;
+    window.__eventShowTableHandlersBound = true;
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    document.addEventListener("input", function(event) {
+      if (!event.target || event.target.id !== "tableSearch") return;
+      var filter = event.target.value.toLowerCase().trim();
+      var rows = document.querySelectorAll("#searchableTable tr");
 
-<script type="text/javascript">
-  // Live Search Filter (Native event delegation for Turbo compatibility)
-  document.addEventListener('input', function(event) {
-    if (event.target && event.target.id === 'tableSearch') {
-      const filter = event.target.value.toLowerCase().trim();
-      const rows = document.querySelectorAll('#searchableTable tr');
-
-      rows.forEach(row => {
-        if (row.id === 'no-vendors-row') return;
-        const rowText = row.textContent.toLowerCase();
-        row.style.display = rowText.includes(filter) ? '' : 'none';
+      rows.forEach(function(row) {
+        if (row.id === "no-vendors-row") return;
+        var rowText = row.textContent.toLowerCase();
+        row.style.display = rowText.includes(filter) ? "" : "none";
       });
-    }
-  });
-
-  // Header Column Sorting by IG Handle
-  $(document).off('click', '#sortIgHeader').on('click', '#sortIgHeader', function() {
-    var rows = $("#searchableTable tr").not("#no-vendors-row").get();
-    var $icon = $("#sortIcon");
-    var isAscending = $icon.hasClass("bi-arrow-up");
-
-    rows.sort(function(a, b) {
-      var valA = $(a).find("td").eq(0).data("ig") || "";
-      var valB = $(b).find("td").eq(0).data("ig") || "";
-
-      if (valA === "") return 1;
-      if (valB === "") return -1;
-
-      return isAscending ? valB.localeCompare(valA) : valA.localeCompare(valB);
     });
 
-    if (isAscending) {
-      $icon.removeClass("bi-arrow-up bi-arrow-down-up").addClass("bi-arrow-down text-primary");
-    } else {
-      $icon.removeClass("bi-arrow-down bi-arrow-down-up").addClass("bi-arrow-up text-primary");
-    }
+    document.addEventListener("click", function(event) {
+      var header = event.target.closest("#sortIgHeader");
+      if (!header) return;
 
-    $.each(rows, function(index, row) {
-      $("#searchableTable").append(row);
+      var tbody = document.getElementById("searchableTable");
+      if (!tbody) return;
+
+      var rows = Array.from(tbody.querySelectorAll("tr")).filter(function(r) {
+        return r.id !== "no-vendors-row";
+      });
+      var icon = document.getElementById("sortIcon");
+      var isAscending = icon && icon.classList.contains("bi-arrow-up");
+
+      rows.sort(function(a, b) {
+        var cellA = a.querySelector("td[data-ig]");
+        var cellB = b.querySelector("td[data-ig]");
+        var valA = (cellA && cellA.dataset.ig) || "";
+        var valB = (cellB && cellB.dataset.ig) || "";
+
+        if (valA === "" && valB === "") return 0;
+        if (valA === "") return 1;
+        if (valB === "") return -1;
+
+        return isAscending ? valB.localeCompare(valA) : valA.localeCompare(valB);
+      });
+
+      if (icon) {
+        icon.classList.remove("bi-arrow-up", "bi-arrow-down", "bi-arrow-down-up", "text-info");
+        if (isAscending) {
+          icon.classList.add("bi-arrow-down", "text-info");
+        } else {
+          icon.classList.add("bi-arrow-up", "text-info");
+        }
+      }
+
+      rows.forEach(function(row) {
+        tbody.appendChild(row);
+      });
     });
-  });
+  })();
 </script>

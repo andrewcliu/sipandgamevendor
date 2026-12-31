@@ -4,7 +4,15 @@ class Attendee < ApplicationRecord
 
   has_many :check_ins, dependent: :destroy
   has_many :events, through: :check_ins
+  has_many :attendee_rewards, dependent: :destroy
 
+  scope :top_check_ins, ->(limit_count = 15) {
+    left_joins(:check_ins)
+      .group("attendees.id")
+      .select("attendees.*, COUNT(check_ins.id) AS check_ins_count")
+      .order(Arel.sql("COUNT(check_ins.id) DESC, attendees.created_at ASC"))
+      .limit(limit_count)
+  }
   before_validation :normalize_fields
 
   validates :username, presence: true, uniqueness: { case_sensitive: false }

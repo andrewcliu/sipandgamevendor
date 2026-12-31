@@ -1,0 +1,313 @@
+<div class="dash container py-4 py-md-5 text-white">
+  <!-- Top Bar / Header -->
+  <div class="dash-topbar d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3 pb-4 mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <%= image_tag('transparent_logo.png',
+            class: 'dash-logo flex-shrink-0',
+            alt: 'Sip & Game Logo') %>
+      <div class="dash-divider d-none d-sm-block"></div>
+      <div>
+        <div class="dash-eyebrow">Operations</div>
+        <h1 class="h4 text-white mb-0">Attendee Rewards &amp; Raffles</h1>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="dash-pill dash-pill-warning">Pending: <span class="ms-1"><%= @pending_count %></span></span>
+      <span class="dash-pill dash-pill-success">Claimed: <span class="ms-1"><%= @claimed_count %></span></span>
+      <%= link_to dashboard_path, class: 'btn btn-dark btn-sm px-3 py-2 dash-btn-ghost' do %>
+        <i class="bi bi-calendar2-event me-1 text-white-50"></i>Events Dashboard
+      <% end %>
+      <%= link_to attendees_path, class: 'btn btn-dark btn-sm px-3 py-2 dash-btn-ghost' do %>
+        <i class="bi bi-people me-1 text-white-50"></i>Attendees
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Custom Raffle & Reward Builder -->
+  <div class="dash-panel mb-5 overflow-hidden">
+    <div class="dash-panel-header px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-stars text-warning"></i>
+        <h2 class="h6 text-white mb-0">Create Custom Raffle / Reward</h2>
+      </div>
+      <span class="dash-kpi-label">Select Mode &amp; Filters</span>
+    </div>
+
+    <div class="p-3 p-md-4">
+      <%= form_with url: create_custom_attendee_rewards_path, method: :post, local: true, class: "row g-3" do |f| %>
+        <!-- Selection Mode -->
+        <div class="col-12">
+          <label class="dash-kpi-label d-block mb-2">How to Pick Winners</label>
+          <div class="d-flex flex-wrap gap-4 small">
+            <div class="form-check">
+              <%= radio_button_tag :selection_mode, "random", true, class: "form-check-input", id: "modeRandom" %>
+              <label class="form-check-label text-white" for="modeRandom">
+                <i class="bi bi-shuffle me-1 text-info"></i>Random
+              </label>
+            </div>
+            <div class="form-check">
+              <%= radio_button_tag :selection_mode, "top", false, class: "form-check-input", id: "modeTop" %>
+              <label class="form-check-label text-white" for="modeTop">
+                <i class="bi bi-trophy me-1 text-warning"></i>Top N Check-Ins
+              </label>
+            </div>
+            <div class="form-check">
+              <%= radio_button_tag :selection_mode, "most_recent_check_in", false, class: "form-check-input", id: "modeRecentCheckIn" %>
+              <label class="form-check-label text-white" for="modeRecentCheckIn">
+                <i class="bi bi-clock-history me-1 text-success"></i>Recent Check-In
+              </label>
+            </div>
+            <div class="form-check">
+              <%= radio_button_tag :selection_mode, "most_recent_signup", false, class: "form-check-input", id: "modeRecentSignup" %>
+              <label class="form-check-label text-white" for="modeRecentSignup">
+                <i class="bi bi-person-plus me-1 text-primary"></i>Newest Sign-Ups
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Integer Count, Min Check-Ins & Expiration -->
+        <div class="col-6 col-md-2">
+          <label class="dash-kpi-label d-block mb-1">Winners</label>
+          <%= number_field_tag :count, 10, min: 1, step: 1, required: true,
+                class: "form-control bg-dark text-white border-secondary border-opacity-50 form-control-sm shadow-none" %>
+        </div>
+
+        <div class="col-6 col-md-2">
+          <label class="dash-kpi-label d-block mb-1">Min Check-Ins</label>
+          <%= number_field_tag :min_check_ins, 0, min: 0, step: 1,
+                class: "form-control bg-dark text-white border-secondary border-opacity-50 form-control-sm shadow-none" %>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label class="dash-kpi-label d-block mb-1">Claim Expiration (Optional)</label>
+          <%= datetime_local_field_tag :expires_at, nil,
+                class: "form-control bg-dark text-white border-secondary border-opacity-50 form-control-sm shadow-none" %>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label class="dash-kpi-label d-block mb-1">Prize Title</label>
+          <%= text_field_tag :title, "Raffle Winner!",
+                class: "form-control bg-dark text-white border-secondary border-opacity-50 form-control-sm shadow-none",
+                placeholder: "e.g., Top 15 Perk, Booster Pack Raffle" %>
+        </div>
+
+        <!-- Message -->
+        <div class="col-12 col-md-6">
+          <label class="dash-kpi-label d-block mb-1">Message</label>
+          <%= text_area_tag :message, "You won a prize! Click Claim below to confirm you're coming.",
+                rows: 2,
+                class: "form-control bg-dark text-white border-secondary border-opacity-50 form-control-sm shadow-none" %>
+        </div>
+
+        <!-- Pickup Details -->
+        <div class="col-12 col-md-6">
+          <label class="dash-kpi-label d-block mb-1">Pickup Location &amp; Time</label>
+          <%= text_area_tag :pickup_details, "Pacific Lighthouse (1051 Pacific Marina, Alameda) - Jan 3, 2027",
+                rows: 2,
+                class: "form-control bg-dark text-white border-secondary border-opacity-50 form-control-sm shadow-none",
+                placeholder: "Where and when to pick up" %>
+        </div>
+
+        <!-- Filter Checkboxes & Submit -->
+        <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-3 pt-1">
+          <div class="d-flex flex-wrap gap-4 small">
+            <div class="form-check">
+              <%= check_box_tag :exclude_pending_winners, "1", true, class: "form-check-input", id: "excludePending" %>
+              <label class="form-check-label text-white-50" for="excludePending">Exclude attendees with a pending reward</label>
+            </div>
+            <div class="form-check">
+              <%= check_box_tag :exclude_claimed_winners, "1", false, class: "form-check-input", id: "excludeClaimed" %>
+              <label class="form-check-label text-white-50" for="excludeClaimed">Exclude attendees who already claimed a reward</label>
+            </div>
+          </div>
+
+          <%= f.submit "Draw & Notify Winners",
+                class: "btn btn-warning text-dark btn-sm dash-btn px-4 py-2",
+                data: { turbo_confirm: "Create this raffle and notify the selected winners?" } %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Top 15 Leaderboard -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 text-white mb-0 d-flex align-items-center gap-2">
+      <span>Top 15 Attendees by Check-Ins</span>
+      <span class="badge bg-secondary bg-opacity-25 text-white-50 border border-secondary border-opacity-25 fs-6">
+        <%= @top_attendees.size %>
+      </span>
+    </h2>
+  </div>
+
+  <div class="dash-panel overflow-hidden mb-5">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover align-middle mb-0 dash-table">
+        <thead>
+          <tr>
+            <th scope="col" class="ps-4">#</th>
+            <th scope="col">Attendee</th>
+            <th scope="col">Email</th>
+            <th scope="col" class="text-center">Check-Ins</th>
+            <th scope="col" class="text-end pe-4"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @top_attendees.each_with_index do |attendee, idx| %>
+            <tr>
+              <td class="ps-4 py-3 text-warning"><%= idx + 1 %></td>
+              <td class="py-3">
+                <%= link_to(attendee.ig_handle.presence || attendee.try(:username).presence || "Attendee ##{attendee.id}", attendee_path(attendee), class: "text-white text-decoration-none dash-inline-link") %>
+              </td>
+              <td class="py-3 small text-white-50"><%= attendee.email.presence || "-" %></td>
+              <td class="text-center py-3">
+                <span class="dash-pill dash-pill-info"><%= attendee.check_ins_count %></span>
+              </td>
+              <td class="text-end pe-4 py-3">
+                <%= link_to "View", attendee_path(attendee), class: "btn btn-sm btn-dark dash-btn-ghost px-3" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Sent Raffles (One Tab Per Batch) -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 text-white mb-0 d-flex align-items-center gap-2">
+      <span>Sent Notifications &amp; Claims</span>
+      <span class="badge bg-secondary bg-opacity-25 text-white-50 border border-secondary border-opacity-25 fs-6">
+        <%= @reward_batches.size %> <%= "raffle".pluralize(@reward_batches.size) %>
+      </span>
+    </h2>
+  </div>
+
+  <% if @reward_batches.any? %>
+    <div class="dash-panel overflow-hidden mb-5">
+      <!-- Tab Headers -->
+      <div class="dash-panel-header px-3 pt-3 pb-0">
+        <ul class="nav nav-tabs border-0 flex-nowrap overflow-auto" id="raffleTabs" role="tablist">
+          <% @reward_batches.each_with_index do |((title, reward_type, sent_at), batch_rewards), idx| %>
+            <% tab_id = "raffle-tab-#{idx}" %>
+            <% claimed_in_batch = batch_rewards.count { |r| r.status == "claimed" } %>
+            <li class="nav-item flex-shrink-0" role="presentation">
+              <button class="nav-link small <%= idx == 0 ? 'active bg-dark text-warning border-secondary border-bottom-0' : 'text-white-50 border-0' %>"
+                      id="<%= tab_id %>-btn"
+                      data-bs-toggle="tab"
+                      data-bs-target="#<%= tab_id %>"
+                      type="button"
+                      role="tab"
+                      aria-controls="<%= tab_id %>"
+                      aria-selected="<%= idx == 0 %>">
+                <span><%= title %></span>
+                <span class="badge bg-secondary bg-opacity-50 text-white ms-1"><%= reward_type %></span>
+                <span class="badge <%= claimed_in_batch == batch_rewards.size ? 'bg-success' : 'bg-warning text-dark' %> ms-1">
+                  <%= claimed_in_batch %>/<%= batch_rewards.size %>
+                </span>
+              </button>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="tab-content" id="raffleTabsContent">
+        <% @reward_batches.each_with_index do |((title, reward_type, sent_at), batch_rewards), idx| %>
+          <% tab_id = "raffle-tab-#{idx}" %>
+          <div class="tab-pane fade <%= 'show active' if idx == 0 %>"
+               id="<%= tab_id %>"
+               role="tabpanel"
+               aria-labelledby="<%= tab_id %>-btn"
+               tabindex="0">
+            <div class="px-3 px-md-4 py-2 border-bottom border-secondary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2 small text-white-50">
+              <span>
+                Sent <span class="text-white"><%= Time.zone.parse(sent_at).strftime("%b %-d, %Y at %-I:%M %p") %></span>
+                · Pickup: <span class="text-light"><%= batch_rewards.first&.pickup_details.presence || "-" %></span>
+              </span>
+              <span>
+                <%= batch_rewards.count { |r| r.status == "claimed" } %> claimed ·
+                <%= batch_rewards.count { |r| r.picked_up_at.present? } %> picked up ·
+                <%= batch_rewards.count { |r| !r.effectively_expired? && r.status == "pending" } %> pending
+              </span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-dark table-hover align-middle mb-0 dash-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="ps-4">Attendee</th>
+                    <th scope="col">Email</th>
+                    <th scope="col" class="text-center">Status</th>
+                    <th scope="col">Expires</th>
+                    <th scope="col" class="text-center">Picked Up</th>
+                    <th scope="col" class="text-end pe-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% batch_rewards.each do |reward| %>
+                    <tr>
+                      <td class="ps-4 py-3">
+                        <%= link_to(reward.attendee.ig_handle.presence || reward.attendee.username.presence || reward.attendee.email, attendee_path(reward.attendee), class: "text-info text-decoration-none dash-inline-link") %>
+                      </td>
+                      <td class="py-3 text-white-50 small"><%= reward.attendee.email.presence || "-" %></td>
+                      <td class="text-center py-3">
+                        <% if reward.status == "claimed" %>
+                          <span class="dash-pill dash-pill-success">Claimed</span>
+                        <% elsif reward.effectively_expired? %>
+                          <span class="dash-pill dash-pill-muted">Expired</span>
+                        <% else %>
+                          <span class="dash-pill dash-pill-warning">Pending</span>
+                        <% end %>
+                      </td>
+                      <td class="py-3 text-white-50 small text-nowrap">
+                        <%= reward.expires_at ? reward.expires_at.strftime("%b %-d, %-I:%M %p") : "Manual" %>
+                      </td>
+                      <td class="text-center py-3">
+                        <% if reward.picked_up_at.present? %>
+                          <span class="dash-pill dash-pill-info">Picked Up</span>
+                        <% else %>
+                          <span class="dash-pill dash-pill-muted">Not Yet</span>
+                        <% end %>
+                      </td>
+                      <td class="text-end pe-4 py-3 text-nowrap">
+                        <div class="d-inline-flex gap-1">
+                          <%= button_to (reward.picked_up_at.present? ? "Unmark Pickup" : "Mark Picked Up"),
+                                toggle_pickup_attendee_reward_path(reward),
+                                method: :patch,
+                                class: "btn btn-sm btn-dark dash-btn-ghost px-2" %>
+                          <% if reward.status == "pending" && !reward.effectively_expired? %>
+                            <%= button_to "Expire",
+                                  expire_attendee_reward_path(reward),
+                                  method: :patch,
+                                  data: { turbo_confirm: "Mark this reward as expired?" },
+                                  class: "btn btn-sm btn-outline-warning dash-btn px-2" %>
+                          <% elsif reward.status == "expired" %>
+                            <%= button_to "Unexpire",
+                                  unexpire_attendee_reward_path(reward),
+                                  method: :patch,
+                                  class: "btn btn-sm btn-outline-info dash-btn px-2" %>
+                          <% end %>
+                          <%= button_to "Remove",
+                                attendee_reward_path(reward),
+                                method: :delete,
+                                data: { turbo_confirm: "Remove notification?" },
+                                class: "btn btn-sm btn-outline-danger dash-btn px-2" %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="dash-panel text-center text-white-50 py-5 mb-5">
+      No raffle notifications sent yet.
+    </div>
+  <% end %>
+</div>

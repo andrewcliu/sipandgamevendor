@@ -1,52 +1,60 @@
-<div class="dash container py-4 text-white">
-  <!-- Hero Header -->
-  <div class="text-center mb-4">
-    <%= image_tag('transparent_logo.png',
-          class: 'img-fluid mb-3',
-          style: 'max-width: 240px;',
-          alt: 'Sip & Game Logo') %>
+<div class="dash container py-4 py-md-5 text-white">
+  <!-- Top Bar / Header -->
+  <div class="dash-topbar d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3 pb-4 mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <%= image_tag('transparent_logo.png',
+            class: 'dash-logo flex-shrink-0',
+            alt: 'Sip & Game Logo') %>
+      <div class="dash-divider d-none d-sm-block"></div>
+      <div>
+        <div class="dash-eyebrow">Operations</div>
+        <h1 class="h4 fw-bold text-white mb-0">Vendor Directory</h1>
+      </div>
+    </div>
 
-    <div class="d-flex flex-wrap justify-content-center gap-2 mt-2">
-      <%= link_to dashboard_path, class: 'btn btn-outline-light rounded-pill px-4 d-inline-flex align-items-center' do %>
-        <i class="bi bi-calendar-event me-2"></i>Events Dashboard
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <%= link_to dashboard_path, class: 'btn btn-dark btn-sm px-3 py-2 dash-btn-ghost' do %>
+        <i class="bi bi-calendar2-event me-1 text-white-50"></i>Events Dashboard
+      <% end %>
+      <%= link_to attendee_rewards_path, class: 'btn btn-dark btn-sm px-3 py-2 dash-btn-ghost border-warning border-opacity-50' do %>
+        <i class="bi bi-trophy me-1 text-warning"></i>Rewards
       <% end %>
     </div>
   </div>
 
   <!-- Section Header & Search -->
-  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mt-4 mb-3 gap-2">
-    <h3 class="subtitle text-white mb-0 d-flex align-items-center gap-2">
-      <i class="bi bi-shop text-info"></i>
-      <span>Vendor Directory</span>
-      <span class="badge rounded-pill bg-primary text-white fs-6 fw-semibold ms-1">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+    <h2 class="h5 fw-semibold text-white mb-0 d-flex align-items-center gap-2">
+      <span>Registered Vendors</span>
+      <span class="badge bg-secondary bg-opacity-25 text-white-50 border border-secondary border-opacity-25 fw-normal fs-6">
         <%= @vendor_groups.size %>
       </span>
-    </h3>
+    </h2>
 
     <!-- Real-time Search Input -->
     <div class="input-group" style="max-width: 320px;">
-      <span class="input-group-text bg-dark text-white-50 border-secondary border-end-0">
+      <span class="input-group-text bg-dark text-white-50 border-secondary border-opacity-50 border-end-0">
         <i class="bi bi-search"></i>
       </span>
       <input type="text"
              id="vendorSearch"
-             class="form-control bg-dark text-white border-secondary border-start-0 ps-0 shadow-none"
+             class="form-control bg-dark text-white border-secondary border-opacity-50 border-start-0 ps-0 shadow-none"
              placeholder="Search vendors or handles...">
     </div>
   </div>
 
   <!-- Vendor Table -->
-  <div class="card bg-dark border border-secondary shadow-sm rounded-4 overflow-hidden mb-5">
+  <div class="dash-panel overflow-hidden mb-5">
     <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
-      <table class="table table-dark table-hover align-middle mb-0">
-        <thead class="sticky-top" style="z-index: 2; background-color: #212529;">
-          <tr class="text-uppercase small text-white-50 border-bottom border-secondary" style="letter-spacing: 0.04em;">
-            <th scope="col" class="ps-4 py-3 fw-semibold">Vendor</th>
-            <th scope="col" class="py-3 fw-semibold">IG Handle</th>
-            <th scope="col" class="text-center py-3 fw-semibold">Lighthouse Rate</th>
-            <th scope="col" class="text-center py-3 fw-semibold">Override Rate</th>
-            <th scope="col" class="text-center py-3 fw-semibold">PIN Status</th>
-            <th scope="col" class="text-end pe-4 py-3 fw-semibold">Actions</th>
+      <table class="table table-dark table-hover align-middle mb-0 dash-table">
+        <thead class="sticky-top" style="z-index: 2;">
+          <tr>
+            <th scope="col" class="ps-4">Vendor</th>
+            <th scope="col">IG Handle</th>
+            <th scope="col" class="text-center">Lighthouse Rate</th>
+            <th scope="col" class="text-center">Override Rate</th>
+            <th scope="col" class="text-center">PIN Status</th>
+            <th scope="col" class="text-end pe-4">Actions</th>
           </tr>
         </thead>
         <tbody id="vendorTableBody">
@@ -71,24 +79,24 @@
                 </td>
 
                 <td class="py-3">
-                  <a href="https://instagram.com/<%= handle %>" target="_blank" rel="noopener" class="text-decoration-none text-info font-monospace">
+                  <a href="https://instagram.com/<%= handle %>" target="_blank" rel="noopener" class="text-decoration-none text-info font-monospace dash-inline-link">
                     <i class="bi bi-instagram me-1 text-danger"></i>@<%= handle %>
                   </a>
                 </td>
 
                 <td class="text-center py-3">
                   <% if override_rate.present? %>
-                    <span class="badge rounded-pill bg-warning bg-opacity-25 text-warning px-3 py-2 border border-warning fw-semibold" title="Manual override (computed: <%= number_to_currency(computed_rate, precision: 0) %>)">
+                    <span class="dash-pill dash-pill-warning" title="Manual override (computed: <%= number_to_currency(computed_rate, precision: 0) %>)">
                       <%= number_to_currency(effective_rate, precision: 0) %>
                       <small class="text-white-50 ms-1">Override</small>
                     </span>
                   <% elsif is_founding %>
-                    <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning px-3 py-2 border border-warning fw-semibold" title="Founding Vendor ($60 locked)">
+                    <span class="dash-pill dash-pill-warning" title="Founding Vendor ($60 locked)">
                       <%= number_to_currency(effective_rate, precision: 0) %>
                       <small class="text-light ms-1">Founding</small>
                     </span>
                   <% else %>
-                    <span class="badge rounded-pill bg-primary bg-opacity-25 text-info px-3 py-2 border border-info-subtle fw-semibold">
+                    <span class="dash-pill dash-pill-info">
                       <%= number_to_currency(effective_rate, precision: 0) %>
                     </span>
                   <% end %>
@@ -102,20 +110,20 @@
                         data: { turbo: false },
                         class: "d-inline-flex align-items-center gap-1" do |f| %>
                     <div class="input-group input-group-sm" style="width: 112px;">
-                      <span class="input-group-text bg-black text-white-50 border-secondary">$</span>
+                      <span class="input-group-text bg-black text-white-50 border-secondary border-opacity-50">$</span>
                       <%= f.number_field :override_rate,
                             value: override_rate.present? ? override_rate.to_f : nil,
                             step: "0.01",
                             min: "0",
                             placeholder: computed_rate.to_i.to_s,
-                            class: "form-control bg-dark text-white border-secondary shadow-none" %>
+                            class: "form-control bg-dark text-white border-secondary border-opacity-50 shadow-none" %>
                     </div>
-                    <%= f.submit "Save", class: "btn btn-sm btn-outline-success rounded-pill px-2" %>
+                    <%= f.submit "Save", class: "btn btn-sm btn-outline-success dash-btn px-2" %>
                     <% if override_rate.present? %>
                       <button type="submit"
                               name="vendor[override_rate]"
                               value=""
-                              class="btn btn-sm btn-outline-light rounded-pill px-2"
+                              class="btn btn-sm btn-dark dash-btn-ghost px-2"
                               title="Clear override and revert to tier rate">
                         <i class="bi bi-x-lg"></i>
                       </button>
@@ -125,11 +133,11 @@
 
                 <td class="text-center py-3">
                   <% if pin_vendor.pin_set? %>
-                    <span class="badge rounded-pill bg-success bg-opacity-25 px-3 py-2 border border-success-subtle fw-semibold" style="color: #75e0a7 !important;">
+                    <span class="dash-pill dash-pill-success">
                       <i class="bi bi-shield-check me-1"></i>Set
                     </span>
                   <% else %>
-                    <span class="badge rounded-pill bg-secondary bg-opacity-50 text-light px-3 py-2 border border-secondary fw-semibold">
+                    <span class="dash-pill dash-pill-muted">
                       <i class="bi bi-shield-x me-1"></i>Not Set
                     </span>
                   <% end %>
@@ -138,12 +146,12 @@
                 <td class="text-end pe-4 py-3 text-nowrap">
                   <div class="d-inline-flex gap-1">
                     <button type="button"
-                            class="btn btn-sm btn-outline-light rounded-pill px-3 d-inline-flex align-items-center"
+                            class="btn btn-sm btn-dark dash-btn-ghost px-3 d-inline-flex align-items-center"
                             data-bs-toggle="modal"
                             data-bs-target="#<%= modal_id %>">
                       <i class="bi bi-calendar3 me-1"></i>Shows
                     </button>
-                    <%= link_to edit_pin_vendor_path(pin_vendor), class: "btn btn-sm btn-outline-warning rounded-pill px-3 d-inline-flex align-items-center" do %>
+                    <%= link_to edit_pin_vendor_path(pin_vendor), class: "btn btn-sm btn-outline-warning dash-btn px-3 d-inline-flex align-items-center" do %>
                       <i class="bi bi-shield-lock me-1"></i>Set / Edit PIN
                     <% end %>
                   </div>
@@ -153,14 +161,14 @@
 
             <tr id="no-search-results" style="display: none;">
               <td colspan="6" class="text-center text-white-50 py-5">
-                <i class="bi bi-search display-6 mb-2 d-block text-white-50"></i>
+                <i class="bi bi-search fs-2 mb-2 d-block opacity-50"></i>
                 No matching vendors found.
               </td>
             </tr>
           <% else %>
             <tr>
               <td colspan="6" class="text-center text-white-50 py-5">
-                <i class="bi bi-shop-window display-6 mb-2 d-block text-white-50"></i>
+                <i class="bi bi-shop-window fs-2 mb-2 d-block opacity-50"></i>
                 No vendor history found.
               </td>
             </tr>
@@ -187,8 +195,8 @@
 
       <div class="modal fade" id="<%= modal_id %>" tabindex="-1" aria-labelledby="<%= modal_id %>Label" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-          <div class="modal-content bg-dark text-white border border-secondary shadow-lg rounded-4 overflow-hidden">
-            <div class="modal-header border-secondary py-3">
+          <div class="modal-content dash-panel text-white overflow-hidden">
+            <div class="modal-header dash-panel-header py-3">
               <div>
                 <h5 class="modal-title mb-0 text-white" id="<%= modal_id %>Label">
                   <i class="bi bi-calendar2-week me-2 text-warning"></i>
@@ -210,14 +218,14 @@
 
             <div class="modal-body p-0">
               <div class="table-responsive">
-                <table class="table table-dark table-hover align-middle mb-0">
+                <table class="table table-dark table-hover align-middle mb-0 dash-table">
                   <thead>
-                    <tr class="text-uppercase small text-white-50 border-bottom border-secondary" style="letter-spacing: 0.04em;">
-                      <th class="ps-4 py-3 fw-semibold">Event</th>
-                      <th class="py-3 fw-semibold">Date</th>
-                      <th class="py-3 fw-semibold">Location</th>
-                      <th class="text-center py-3 fw-semibold">Tables</th>
-                      <th class="text-end pe-4 py-3 fw-semibold">Rate</th>
+                    <tr>
+                      <th class="ps-4">Event</th>
+                      <th>Date</th>
+                      <th>Location</th>
+                      <th class="text-center">Tables</th>
+                      <th class="text-end pe-4">Rate</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -226,19 +234,19 @@
                       <tr>
                         <td class="ps-4 py-3 fw-semibold">
                           <% if event.present? %>
-                            <%= link_to event.title, event_path(event), class: "text-decoration-none text-white" %>
+                            <%= link_to event.title, event_path(event), class: "text-decoration-none text-white dash-inline-link" %>
                           <% else %>
                             <span class="text-white-50">Event removed</span>
                           <% end %>
                         </td>
-                        <td class="text-nowrap text-light small py-3">
+                        <td class="text-nowrap text-white-50 small py-3">
                           <%= event&.date&.strftime("%b %-d, %Y") || "—" %>
                         </td>
-                        <td class="text-light small py-3">
+                        <td class="text-white-50 small py-3">
                           <%= event&.location.presence || "—" %>
                         </td>
                         <td class="text-center py-3">
-                          <span class="badge rounded-pill bg-secondary bg-opacity-50 text-white border border-secondary">
+                          <span class="dash-pill dash-pill-muted">
                             <%= reg.total_tables.to_i %>
                           </span>
                         </td>
@@ -252,11 +260,11 @@
               </div>
             </div>
 
-            <div class="modal-footer border-secondary py-2 justify-content-between">
-              <%= link_to edit_pin_vendor_path(pin_vendor), class: "btn btn-sm btn-outline-warning rounded-pill px-3" do %>
+            <div class="modal-footer dash-panel-header py-2 justify-content-between">
+              <%= link_to edit_pin_vendor_path(pin_vendor), class: "btn btn-sm btn-outline-warning dash-btn px-3" do %>
                 <i class="bi bi-shield-lock me-1"></i>Set / Edit PIN
               <% end %>
-              <button type="button" class="btn btn-light btn-sm rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-warning text-dark btn-sm dash-btn px-4 fw-semibold" data-bs-dismiss="modal">Close</button>
             </div>
           </div>
         </div>
@@ -264,15 +272,6 @@
     <% end %>
   <% end %>
 </div>
-
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-<style>
-  #vendorSearch::placeholder,
-  .dash input[type="number"]::placeholder {
-    color: rgba(255, 255, 255, 0.45);
-  }
-</style>
 
 <script>
   function initVendorDirectorySearch() {

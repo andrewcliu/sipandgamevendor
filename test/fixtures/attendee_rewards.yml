@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  attendee: one
+  reward_type: MyString
+  title: MyString
+  message: MyText
+  pickup_details: MyString
+  status: MyString
+  claimed_at: 2026-12-30 19:34:57
+  expires_at: 2026-12-30 19:34:57
+
+two:
+  attendee: two
+  reward_type: MyString
+  title: MyString
+  message: MyText
+  pickup_details: MyString
+  status: MyString
+  claimed_at: 2026-12-30 19:34:57
+  expires_at: 2026-12-30 19:34:57

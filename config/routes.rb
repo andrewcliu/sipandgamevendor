@@ -20,6 +20,19 @@ Rails.application.routes.draw do
       patch :mark_fulfilled
     end
   end
+  resources :attendee_rewards, only: [:index, :create, :destroy] do
+    member do
+      patch :claim
+      patch :expire
+      patch :unexpire
+      patch :toggle_pickup
+    end
+    collection do
+      post :notify_top_15
+      post :draw_random
+      post :create_custom
+    end
+  end
   # Attendee login / logout
   resource :attendee_session, only: [:new, :create, :destroy]
 
