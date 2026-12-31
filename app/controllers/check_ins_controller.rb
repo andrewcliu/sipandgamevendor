@@ -33,17 +33,33 @@ class CheckInsController < ApplicationController
 
     @check_in = @event.check_ins.find_or_initialize_by(attendee: attendee)
     if @check_in.persisted?
-      redirect_to root_path, notice: "You're already checked in to #{@event.title}."
+      flash[:checkin_modal] = {
+        status: "warning",
+        title: "Already Checked In",
+        message: "You're already checked in to #{@event.title}. Thanks for being here!",
+        count: attendee.check_ins.count
+      }
+      redirect_to root_path
       return
     end
 
     @check_in.checked_in_at ||= Time.current
     if @check_in.save
       session[:attendee_id] = attendee.id
-      redirect_to root_path, notice: "Checked in to #{@event.title}! Total check-ins: #{attendee.check_ins.count}."
+      flash[:checkin_modal] = {
+        status: "success",
+        title: "Check-In Successful!",
+        message: "Thanks for checking in to #{@event.title}! Enjoy the show.",
+        count: attendee.check_ins.count
+      }
+      redirect_to root_path
     else
       @checkin_code = params[:checkin_code].presence || params[:code].presence || @event.checkin_code
-      flash.now[:alert] = @check_in.errors.full_messages.to_sentence
+      flash.now[:checkin_modal] = {
+        status: "danger",
+        title: "Check-In Error",
+        message: @check_in.errors.full_messages.to_sentence
+      }
       render :new, status: :unprocessable_entity
     end
   end
@@ -92,7 +108,12 @@ class CheckInsController < ApplicationController
       session[:qr_checkin_token] = token
     else
       session.delete(:qr_checkin_token)
-      redirect_to root_path, alert: "Please scan the event QR code at check-in."
+      flash[:checkin_modal] = {
+        status: "danger",
+        title: "QR Scan Required",
+        message: "Please scan the event QR code at the check-in table to check in."
+      }
+      redirect_to root_path
     end
   end
 
