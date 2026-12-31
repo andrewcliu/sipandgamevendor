@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_31_041445) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_31_055509) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -87,6 +87,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_31_041445) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "vendor_id"
+    t.string "url_1"
+    t.string "url_2"
     t.index ["attendee_id"], name: "index_marketplace_requests_on_attendee_id"
     t.index ["game"], name: "index_marketplace_requests_on_game"
     t.index ["request_type"], name: "index_marketplace_requests_on_request_type"

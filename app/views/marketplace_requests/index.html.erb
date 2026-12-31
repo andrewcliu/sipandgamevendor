@@ -28,7 +28,7 @@
   <!-- Disclaimer -->
   <div class="alert bg-black bg-opacity-50 border border-secondary text-white-50 small rounded-3 mb-4">
     <i class="fa-solid fa-circle-info text-warning me-2"></i>
-    <strong class="text-white">Disclaimer:</strong>
+    <span class="text-white">Disclaimer:</span>
     Sip and Game is only a community board to facilitate connections between local members and vendors.
     We do not verify listings, authenticate cards, handle payments, or mediate trades, and we are not liable for any transactions, disputes, or meetups arranged through this marketplace. Always meet in a safe, public location (such as at our card shows) and inspect items in person before completing a deal.
   </div>
@@ -137,12 +137,25 @@
                   <div class="small text-info mb-2">
                     <i class="fa-solid fa-tag me-1"></i>
                     <%= req.request_type == "wtb" ? "Budget:" : "Asking:" %>
-                    <strong>$<%= number_with_precision(req.budget_or_ask, precision: 2, strip_insignificant_zeros: true) %></strong>
+                    $<%= number_with_precision(req.budget_or_ask, precision: 2, strip_insignificant_zeros: true) %>
                   </div>
                 <% end %>
 
                 <% if req.details.present? %>
                   <p class="small text-white-50 mb-2"><%= simple_format(req.details, {}, wrapper_tag: "span") %></p>
+                <% end %>
+
+                <% if req.urls.any? %>
+                  <div class="d-flex flex-wrap gap-2 mb-2">
+                    <% req.urls.each_with_index do |url, idx| %>
+                      <a href="<%= url %>"
+                         target="_blank"
+                         rel="noopener noreferrer"
+                         class="btn btn-sm btn-outline-info">
+                        <i class="fa-solid fa-link me-1"></i>URL <%= idx + 1 %>
+                      </a>
+                    <% end %>
+                  </div>
                 <% end %>
 
                 <% if req.area.present? %>

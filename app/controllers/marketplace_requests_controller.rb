@@ -110,7 +110,7 @@ class MarketplaceRequestsController < ApplicationController
 
   def request_params
     params.require(:marketplace_request).permit(
-      :request_type, :game, :title, :details, :budget_or_ask, :area
+      :request_type, :game, :title, :details, :budget_or_ask, :area, :url_1, :url_2
     )
   end
 

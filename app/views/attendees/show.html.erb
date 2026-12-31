@@ -390,6 +390,19 @@
                   <p class="small text-white-50 mb-2"><%= simple_format(req.details, {}, wrapper_tag: "span") %></p>
                 <% end %>
 
+                <% if req.urls.any? %>
+                  <div class="d-flex flex-wrap gap-2 mb-2">
+                    <% req.urls.each_with_index do |url, idx| %>
+                      <a href="<%= url %>"
+                         target="_blank"
+                         rel="noopener noreferrer"
+                         class="portal-chip text-decoration-none text-info">
+                        <i class="bi bi-link-45deg me-1"></i>URL <%= idx + 1 %>
+                      </a>
+                    <% end %>
+                  </div>
+                <% end %>
+
                 <% if req.area.present? %>
                   <p class="small text-light mb-3">
                     <i class="bi bi-geo-alt-fill text-warning me-1"></i><%= req.area %>

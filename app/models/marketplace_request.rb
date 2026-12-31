@@ -18,6 +18,7 @@ class MarketplaceRequest < ApplicationRecord
     "Union Arena",
     "Weiss Schwarz",
     "Comics",
+    "Crafts",
     "Other"
   ].freeze
   STATUSES = %w[open fulfilled closed].freeze
@@ -27,8 +28,10 @@ class MarketplaceRequest < ApplicationRecord
   validates :title, presence: true, length: { maximum: 80 }
   validates :status, inclusion: { in: STATUSES }
   validate :must_have_owner
+  validate :valid_url_formats
 
   before_validation :set_defaults, on: :create
+  before_validation :normalize_urls
 
   scope :active, -> { where(status: "open").where("expires_at > ?", Time.current).order(created_at: :desc) }
 
@@ -48,11 +51,40 @@ class MarketplaceRequest < ApplicationRecord
     vendor ? (vendor.name&.titleize || "@#{poster_ig_handle}") : attendee&.username
   end
 
+  def urls
+    [url_1, url_2].compact_blank
+  end
+
   private
 
   def set_defaults
     self.status ||= "open"
     self.expires_at ||= 7.days.from_now
+  end
+
+  def normalize_urls
+    %i[url_1 url_2].each do |attr|
+      value = self[attr].to_s.strip
+      self[attr] = if value.blank?
+        nil
+      elsif value.match?(/\Ahttps?:\/\//i)
+        value
+      else
+        "https://#{value}"
+      end
+    end
+  end
+
+  def valid_url_formats
+    %i[url_1 url_2].each do |attr|
+      value = self[attr]
+      next if value.blank?
+
+      uri = URI.parse(value)
+      errors.add(attr, "must be a valid URL") unless uri.is_a?(URI::HTTP) && uri.host.present?
+    rescue URI::InvalidURIError
+      errors.add(attr, "must be a valid URL")
+    end
   end
 
   def must_have_owner
