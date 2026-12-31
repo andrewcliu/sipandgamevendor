@@ -154,7 +154,7 @@
 
               <!-- Bottom Actions / Contact -->
               <div class="mt-auto pt-2 border-top border-secondary d-flex flex-wrap gap-3 small align-items-center">
-                <% if is_owner || is_admin %>
+                <% if is_owner %>
                   <% if req.expires_at > Time.current %>
                     <% if req.status == "fulfilled" %>
                       <%= button_to mark_fulfilled_marketplace_request_path(req),
