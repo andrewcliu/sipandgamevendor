@@ -6,8 +6,10 @@
                     elsif session[:vendor_id].present?
                       Vendor.find_by(id: session[:vendor_id])
                     end
+    is_admin = defined?(current_user) && current_user&.admin?
     is_vendor_session = active_vendor.present?
-    can_post = !is_vendor_session || active_vendor.show_on_directory?
+    can_view_contact = @can_view_contact || is_admin
+    can_post = !is_vendor_session || active_vendor.show_on_directory? || is_admin
   %>
   <div class="text-center mb-4">
     <h2 class="title text-white mb-2">
@@ -83,10 +85,10 @@
         <%
           is_owner = (defined?(current_attendee) && current_attendee.present? && req.attendee_id == current_attendee.id) ||
                      (active_vendor.present? && req.vendor_id == active_vendor.id)
-          show_full_details = @can_view_contact || is_owner
-          handle = req.poster_ig_handle if @can_view_contact
-          poster_email = req.poster_email if @can_view_contact
-          poster_name = req.poster_name if @can_view_contact
+          show_full_details = can_view_contact || is_owner
+          handle = req.poster_ig_handle if can_view_contact
+          poster_email = req.poster_email if can_view_contact
+          poster_name = req.poster_name if can_view_contact
           search_text = [req.title, req.game, req.request_type, (req.area if show_full_details), ("vendor" if req.vendor_id.present?)].compact.join(" ").downcase
         %>
 
@@ -99,14 +101,14 @@
                   <h5 class="card-title text-white mb-1">
                     <%= req.title %>
                   </h5>
-                  <% if @can_view_contact && handle.present? %>
+                  <% if can_view_contact && handle.present? %>
                     <a href="https://instagram.com/<%= handle %>"
                        target="_blank"
                        rel="noopener noreferrer"
                        class="text-warning text-decoration-none font-monospace small">
                       <i class="fa-brands fa-instagram me-1"></i>@<%= handle %>
                     </a>
-                  <% elsif @can_view_contact && poster_name.present? %>
+                  <% elsif can_view_contact && poster_name.present? %>
                     <span class="text-white-50 small">
                       <i class="fa-solid fa-user me-1 text-info"></i><%= poster_name %>
                     </span>
@@ -152,7 +154,7 @@
 
               <!-- Bottom Actions / Contact -->
               <div class="mt-auto pt-2 border-top border-secondary d-flex flex-wrap gap-3 small align-items-center">
-                <% if is_owner %>
+                <% if is_owner || is_admin %>
                   <% if req.expires_at > Time.current %>
                     <% if req.status == "fulfilled" %>
                       <%= button_to mark_fulfilled_marketplace_request_path(req),
@@ -180,7 +182,7 @@
                     <i class="fa-solid fa-trash me-1"></i>Delete
                   <% end %>
 
-                <% elsif @can_view_contact %>
+                <% elsif can_view_contact %>
                   <% if handle.present? %>
                     <a href="https://instagram.com/<%= handle %>"
                        target="_blank"
