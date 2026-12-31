@@ -1,0 +1,13 @@
+<% bug_ig_handle = ENV.fetch("IG_HANDLE", "sipandgame") %>
+<div class="portal-tile p-3 mt-4 d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2 small">
+  <div class="text-white-50">
+    <i class="bi bi-bug text-warning me-2"></i>
+    Spotted a bug or broken link? Send a quick DM on Instagram.
+  </div>
+  <a href="https://instagram.com/<%= bug_ig_handle.delete_prefix('@') %>"
+     target="_blank"
+     rel="noopener noreferrer"
+     class="btn btn-sm btn-warning text-dark rounded-pill px-3 text-nowrap">
+    <i class="bi bi-instagram me-1"></i>DM @<%= bug_ig_handle.delete_prefix('@') %>
+  </a>
+</div>

@@ -72,6 +72,7 @@
 
     <link rel="manifest" href="/manifest.json">
     <%= favicon_link_tag 'Untitled design.jpg', type: 'image/jpeg' %>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <link rel="apple-touch-icon" href="<%= image_path('Untitled design.jpg') %>">
     <%= stylesheet_link_tag 'application', media: 'all' %>
@@ -102,9 +103,13 @@
           <!-- Primary Links -->
           <ul class="navbar-nav mx-auto align-items-lg-center gap-1 my-3 my-lg-0 text-center">
             <li class="nav-item">
-              <%= link_to "Home", root_path,
-                    class: "nav-link px-3 rounded-pill small text-uppercase #{current_page?(root_path) ? 'active bg-white bg-opacity-10 text-warning' : 'text-light'}",
-                    'aria-current': ('page' if current_page?(root_path)) %>
+              <%= link_to root_path,
+                    class: "nav-link px-3 rounded-pill small #{current_page?(root_path) ? 'active bg-white bg-opacity-10 text-warning' : 'text-light'}",
+                    title: "Home",
+                    'aria-label': 'Home',
+                    'aria-current': ('page' if current_page?(root_path)) do %>
+                <i class="fa-solid fa-house"></i>
+              <% end %>
             </li>
 
             <li class="nav-item">
@@ -120,7 +125,7 @@
             <li class="nav-item">
               <%= link_to marketplace_requests_path,
                     class: "nav-link px-3 rounded-pill small text-uppercase #{controller_name == 'marketplace_requests' ? 'active bg-warning bg-opacity-25 text-warning' : 'text-light'}" do %>
-                <i class="bi bi-arrow-left-right me-1"></i>Marketplace
+                Marketplace
               <% end %>
             </li>
 
@@ -165,30 +170,19 @@
                     class: "btn btn-sm btn-outline-danger rounded-pill px-3 w-100" %>
 
             <% else %>
-              <div class="dropdown text-center">
-                <button class="btn btn-sm btn-outline-light rounded-pill px-3 dropdown-toggle w-100"
-                        type="button"
-                        data-bs-toggle="dropdown"
-                        aria-expanded="false">
-                  <i class="bi bi-box-arrow-in-right me-1"></i>Login
-                </button>
-                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-lg-end border-secondary border-opacity-50 shadow-lg rounded-3 mt-2">
-                  <li>
-                    <%= link_to new_attendee_session_path, class: "dropdown-item py-2 small" do %>
-                      <i class="bi bi-person me-2 text-info"></i>Attendee/Member Login
-                    <% end %>
-                  </li>
-                  <li>
-                    <%= link_to new_vendor_session_path, class: "dropdown-item py-2 small" do %>
-                      <i class="bi bi-shop me-2 text-warning"></i>Vendor Login
-                    <% end %>
-                  </li>
-                </ul>
-              </div>
+              <%= link_to new_attendee_session_path,
+                    class: "btn btn-sm btn-outline-info rounded-pill px-3 text-nowrap" do %>
+                <i class="bi bi-person me-1"></i>Member Login
+              <% end %>
+
+              <%= link_to new_vendor_session_path,
+                    class: "btn btn-sm btn-outline-warning rounded-pill px-3 text-nowrap" do %>
+                <i class="bi bi-shop me-1"></i>Vendor Login
+              <% end %>
 
               <%= link_to new_attendee_path,
-                    class: "btn btn-sm btn-warning text-dark rounded-pill px-3" do %>
-                <i class="bi bi-person-plus-fill me-1"></i>Attendee/Member Register
+                    class: "btn btn-sm btn-warning text-dark rounded-pill px-3 text-nowrap" do %>
+                <i class="bi bi-person-plus-fill me-1"></i>Register
               <% end %>
             <% end %>
           </div>
@@ -196,6 +190,23 @@
 
       </div>
     </nav>
+
+    <% unless logged_in? && params[:action] == 'dashboard' %>
+      <% bug_ig_handle = ENV.fetch("IG_HANDLE", "sipandgame").delete_prefix("@") %>
+      <div class="border-bottom border-secondary border-opacity-25 py-1" style="background-color: rgba(15, 18, 25, 0.7);">
+        <div class="container text-center" style="font-size: 0.78rem;">
+          <span class="text-white-50">
+            Spotted a bug or broken link?
+            <a href="https://instagram.com/<%= bug_ig_handle %>"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="text-white-50 text-decoration-underline ms-1">
+              <i class="bi bi-instagram me-1"></i>DM @<%= bug_ig_handle %>
+            </a>
+          </span>
+        </div>
+      </div>
+    <% end %>
 
     <% if params[:controller].to_s == 'static' && params[:action].to_s != 'dashboard' %>
       <div id="header">
@@ -252,7 +263,7 @@
                         <% end %>
                       </div>
 
-                      <div class="fw-bold text-white fs-5 lh-sm text-truncate">
+                      <div class="text-white fs-5 lh-sm text-truncate">
                         <%= spotlight_name %>
                       </div>
 
@@ -265,7 +276,7 @@
                         </a>
                         <% if spotlight_event.present? %>
                           <span class="text-white-50">
-                            at <%= link_to spotlight_event.title, event_path(spotlight_event), class: "text-info text-decoration-none fw-medium" %>
+                            at <%= link_to spotlight_event.title, event_path(spotlight_event), class: "text-info text-decoration-none" %>
                           </span>
                         <% end %>
                       </div>
@@ -284,7 +295,7 @@
                     <a href="https://instagram.com/<%= spotlight_handle %>"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="btn spotlight-btn rounded-pill px-4 py-2 fw-semibold small text-nowrap">
+                       class="btn spotlight-btn rounded-pill px-4 py-2 small text-nowrap">
                       <i class="bi bi-instagram me-1"></i>Follow
                     </a>
                   </div>
@@ -407,12 +418,12 @@
           <div class="col-md-4">
             <h5 class="subtitle text-warning mb-3">Locations</h5>
             <p class="small mb-3">
-              <strong class="d-block text-white">Sip in Game (Carmichael)</strong>
+              <span class="d-block text-white">Sip in Game (Carmichael)</span>
               <i class="fa-solid fa-location-dot me-1 text-warning"></i>
               <span class="text-light">6428-A Fair Oaks Blvd, Carmichael, CA 95608</span>
             </p>
             <p class="small mb-0">
-              <strong class="d-block text-white">Bay Area Home Venue (Alameda)</strong>
+              <span class="d-block text-white">Bay Area Home Venue (Alameda)</span>
               <i class="fa-solid fa-location-dot me-1 text-warning"></i>
               <span class="text-light">1051 Pacific Marina, Alameda, CA</span>
             </p>
