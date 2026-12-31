@@ -1,4 +1,10 @@
 Rails.application.routes.draw do
+  # Public QR redirect routes (permanent URLs to print)
+
+
+  # Admin management for QR redirects
+  resources :qr_redirects, except: [:show]
+
   resources :vendors do
     collection do
       get :directory
@@ -46,9 +52,9 @@ Rails.application.routes.draw do
 
   # Optional: self-service "Forgot PIN" via email/username
   resource :pin_reset, only: [:new, :create, :edit, :update]
-
-
-# Standalone vendor self-service profile (not tied to an event)
+  get "/checkin", to: "qr_redirects#show", defaults: { slug: "checkin" }, as: :checkin_qr
+  get "/qr/:slug", to: "qr_redirects#show", as: :public_qr_redirect
+  # Standalone vendor self-service profile (not tied to an event)
   get   "vendor/profile/edit", to: "vendors#edit_profile",   as: :edit_vendor_profile
   patch "vendor/profile",      to: "vendors#update_profile", as: :vendor_profile
   get "sessions/new"

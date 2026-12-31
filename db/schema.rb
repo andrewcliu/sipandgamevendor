@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_31_055509) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_31_222241) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -94,6 +94,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_31_055509) do
     t.index ["request_type"], name: "index_marketplace_requests_on_request_type"
     t.index ["status", "expires_at"], name: "index_marketplace_requests_on_status_and_expires_at"
     t.index ["vendor_id"], name: "index_marketplace_requests_on_vendor_id"
+  end
+
+  create_table "qr_redirects", force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "target_url", null: false
+    t.integer "scan_count", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_qr_redirects_on_slug", unique: true
   end
 
   create_table "sponsors", force: :cascade do |t|

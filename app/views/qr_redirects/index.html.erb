@@ -1,0 +1,60 @@
+<div class="dash container py-4 text-white">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h4 text-white mb-0">QR Redirects</h1>
+      <div class="small text-white-50">Manage permanent printed QR code destinations without reprinting signs.</div>
+    </div>
+    <%= link_to "New QR Redirect", new_qr_redirect_path, class: "btn btn-warning text-dark btn-sm rounded-pill px-3" %>
+  </div>
+
+  <div class="card bg-dark border border-secondary">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th class="ps-3">Printed URL</th>
+            <th>Destination URL</th>
+            <th class="text-center">Scans</th>
+            <th class="text-center">Status</th>
+            <th class="text-end pe-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @qr_redirects.any? %>
+            <% @qr_redirects.each do |qr| %>
+              <tr>
+                <td class="ps-3 font-monospace small text-warning">
+                  <% public_path = qr.slug == "checkin" ? checkin_qr_url : public_qr_redirect_url(slug: qr.slug) %>
+                  <%= link_to public_path, public_path, target: "_blank", rel: "noopener noreferrer", class: "text-warning text-decoration-none" %>
+                </td>
+                <td class="small text-light"><%= qr.target_url %></td>
+                <td class="text-center small text-info"><%= qr.scan_count %></td>
+                <td class="text-center">
+                  <% if qr.active? %>
+                    <span class="badge bg-success">Active</span>
+                  <% else %>
+                    <span class="badge bg-secondary">Paused</span>
+                  <% end %>
+                </td>
+                <td class="text-end pe-3 text-nowrap">
+                  <%= link_to "Edit", edit_qr_redirect_path(qr), class: "btn btn-outline-light btn-sm me-1" %>
+                  <%= button_to "Delete", qr_redirect_path(qr),
+                        method: :delete,
+                        data: { turbo_confirm: "Delete /qr/#{qr.slug}?" },
+                        class: "btn btn-outline-danger btn-sm",
+                        form: { class: "d-inline" } %>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="5" class="text-center text-white-50 py-4 small">
+                No QR redirects yet. Create one with slug "checkin" to power sipandgame.com/checkin.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -68,5 +68,7 @@ class StaticController < ApplicationController
     @pending_rewards_count = AttendeeReward.pending.count
     @claimed_rewards_count = AttendeeReward.claimed.count
     @top_attendees_preview = Attendee.top_check_ins(5)
+    @qr_redirects = QrRedirect.order(created_at: :desc)
+    @checkin_qr = QrRedirect.find_or_initialize_by(slug: "checkin")
   end
 end
