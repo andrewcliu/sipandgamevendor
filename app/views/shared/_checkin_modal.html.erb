@@ -14,25 +14,25 @@
 
   <div class="modal fade" id="checkinResultModal" tabindex="-1" aria-labelledby="checkinResultModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content bg-dark text-white border <%= accent_class %> border-opacity-75 shadow">
-        <div class="modal-header border-secondary border-opacity-25">
+      <div class="modal-content bg-white text-dark border border-2 <%= accent_class %> shadow-lg">
+        <div class="modal-header border-bottom">
           <h5 class="modal-title d-flex align-items-center gap-2 mb-0" id="checkinResultModalLabel">
             <i class="bi <%= icon_class %> fs-4"></i>
             <span><%= modal_data[:title] %></span>
           </h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
 
         <div class="modal-body py-4 text-center">
-          <p class="mb-2"><%= modal_data[:message] %></p>
+          <p class="mb-2 text-dark"><%= modal_data[:message] %></p>
           <% if modal_data[:count].present? %>
-            <div class="badge bg-black border border-secondary border-opacity-50 text-info px-3 py-2 mt-1">
+            <div class="badge bg-light text-dark border px-3 py-2 mt-1">
               Total check-ins: <%= modal_data[:count] %>
             </div>
           <% end %>
         </div>
 
-        <div class="modal-footer border-secondary border-opacity-25 justify-content-center">
+        <div class="modal-footer border-top justify-content-center">
           <button type="button" class="btn <%= btn_class %> px-4" data-bs-dismiss="modal">Got It</button>
         </div>
       </div>
