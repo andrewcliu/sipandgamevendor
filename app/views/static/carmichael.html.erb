@@ -22,7 +22,7 @@
   store_hours_note = store[:hours_note]
   boba_url = "https://www.sipandgameboba.com/"
   tcg_url = "https://www.sipandgametcg.com/"
-  store_description = store[:description].presence || "Boba first. Game on. Our Carmichael boba café and gaming lounge brings people together over drinks, four 60-inch console TVs, retro arcade play, board games, and trading card play in partnership with Just Win & Loot Games."
+  store_description = store[:description].presence || "Boba first. Game on. Our Carmichael boba café and gaming lounge brings people together over drinks, four 60-inch console TVs, retro arcade play, board games, and trading card play."
   maps_url = "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode(store_address)}"
 
   boba_menu = [
