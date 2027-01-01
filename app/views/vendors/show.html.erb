@@ -227,29 +227,45 @@
           <h2 class="h6 text-white mb-0"><i class="fa-solid fa-right-left me-2 text-warning"></i>Possible Marketplace Matches</h2>
           <span class="portal-chip portal-chip-warning"><%= @matching_requests&.size || 0 %></span>
         </div>
-        <%= link_to "View Full Board", marketplace_requests_path, class: "btn btn-sm btn-outline-light rounded-pill px-3" %>
+        <div class="d-flex align-items-center gap-2">
+          <% if @matching_requests.present? && @matching_requests.size > 1 %>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Scroll matches">
+              <button type="button" class="btn btn-outline-light rounded-start-pill px-2" data-slider-prev="matchesSlider" aria-label="Previous matches">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <button type="button" class="btn btn-outline-light rounded-end-pill px-2" data-slider-next="matchesSlider" aria-label="Next matches">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          <% end %>
+          <%= link_to "View Full Board", marketplace_requests_path, class: "btn btn-sm btn-outline-light rounded-pill px-3" %>
+        </div>
       </div>
       <div class="p-4">
         <% if @matching_requests.present? %>
-          <div class="row row-cols-1 row-cols-md-2 g-3">
+          <div id="matchesSlider" class="portal-slider-track">
             <% @matching_requests.each do |req| %>
               <% handle = req.poster_ig_handle %>
-              <div class="col">
-                <div class="portal-tile h-100 p-3 d-flex flex-column">
-                  <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <div class="portal-slider-item">
+                <div class="portal-tile portal-match-card p-3 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-2 flex-shrink-0">
                     <div class="d-flex flex-wrap gap-1">
                       <span class="portal-chip <%= req.request_type == 'wtb' ? 'portal-chip-success' : 'portal-chip-warning' %>">
                         <%= req.request_type == "wtb" ? "WTB" : "WTS / Bulk" %>
                       </span>
                       <span class="portal-chip"><%= req.game %></span>
                     </div>
-                    <small class="text-white-50"><%= time_ago_in_words(req.created_at) %> ago</small>
+                    <small class="text-white-50 text-nowrap"><%= time_ago_in_words(req.created_at) %> ago</small>
                   </div>
-                  <h3 class="nav-link text-white p-0 mb-1"><%= req.title %></h3>
-                  <% if req.details.present? %>
-                    <p class="small text-white-50 mb-3"><%= simple_format(req.details, {}, wrapper_tag: "span") %></p>
-                  <% end %>
-                  <div class="mt-auto d-grid">
+                  <h3 class="nav-link text-white p-0 mb-1 portal-match-title flex-shrink-0"><%= req.title %></h3>
+                  <div class="portal-match-details small text-white-50 mb-3 flex-grow-1">
+                    <% if req.details.present? %>
+                      <%= simple_format(req.details, {}, wrapper_tag: "span") %>
+                    <% else %>
+                      <span class="opacity-50">No additional details.</span>
+                    <% end %>
+                  </div>
+                  <div class="mt-auto d-grid flex-shrink-0">
                     <% if handle.present? %>
                       <a href="https://instagram.com/<%= handle %>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-warning text-dark rounded-pill">
                         <i class="fa-brands fa-instagram me-1"></i>DM @<%= handle %>
@@ -408,3 +424,23 @@
     </div>
   <% end %>
 <% end %>
+
+<script>
+  (function() {
+    if (window.__portalSliderHandlersBound) return;
+    window.__portalSliderHandlersBound = true;
+
+    document.addEventListener("click", function(event) {
+      var prevBtn = event.target.closest("[data-slider-prev]");
+      var nextBtn = event.target.closest("[data-slider-next]");
+      if (!prevBtn && !nextBtn) return;
+
+      var targetId = prevBtn ? prevBtn.dataset.sliderPrev : nextBtn.dataset.sliderNext;
+      var track = document.getElementById(targetId);
+      if (!track) return;
+
+      var scrollAmount = Math.max(track.clientWidth * 0.8, 280);
+      track.scrollBy({ left: prevBtn ? -scrollAmount : scrollAmount, behavior: "smooth" });
+    });
+  })();
+</script>
