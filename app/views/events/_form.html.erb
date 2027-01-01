@@ -52,7 +52,13 @@
       <%= f.number_field :max_vendors, class: "form-control", min: 0, placeholder: "Optional cap" %>
     </div>
 
-    <div class="col-12 col-md-8 d-flex flex-column justify-content-end gap-2 pb-1">
+    <div class="col-12 col-md-4">
+      <%= f.label :base_price, "Base Table Price ($)", class: "form-label fw-bold" %>
+      <%= f.number_field :base_price, class: "form-control", step: "0.01", min: 0, placeholder: "Blank = PL rate" %>
+      <div class="form-text">Leave blank to use the Pacific Lighthouse loyalty rate.</div>
+    </div>
+
+    <div class="col-12 col-md-4 d-flex flex-column justify-content-end gap-2 pb-1">
       <div class="form-check form-switch">
         <%= f.check_box :show_vendors, class: "form-check-input", role: "switch" %>
         <%= f.label :show_vendors, "Show vendor lineup publicly", class: "form-check-label fw-semibold" %>

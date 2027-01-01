@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_31_222241) do
+ActiveRecord::Schema[7.2].define(version: 2027_01_01_063459) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -71,6 +71,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_31_222241) do
     t.time "start_time"
     t.time "end_time"
     t.string "address"
+    t.decimal "base_price", precision: 8, scale: 2
     t.index ["checkin_code"], name: "index_events_on_checkin_code", unique: true
   end
 

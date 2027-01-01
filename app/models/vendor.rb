@@ -4,7 +4,7 @@ class Vendor < ApplicationRecord
   before_validation :normalize_attributes
   before_validation :normalize_ig_handle
   before_validation :inherit_profile_and_pin, on: :create
-  before_validation :autopopulate_pacific_price, on: :create
+  before_validation :autopopulate_event_price, on: :create
   before_validation :append_self_signup_note, if: -> { self_signup }
   before_save :normalize_urls
   after_commit :sync_profile_and_pin_to_siblings, on: :update
@@ -180,19 +180,25 @@ class Vendor < ApplicationRecord
           .update_all(updates)
   end
 
-  def autopopulate_pacific_price
-    return if event.blank? || ig_handle.blank?
+  def autopopulate_event_price
+    return if event.blank?
 
-    history = Vendor.where("LOWER(ig_handle) = ?", ig_handle.strip.downcase)
-    manual_rate = Vendor.override_rate_for(history)
+    history = if ig_handle.present?
+                Vendor.where("LOWER(ig_handle) = ?", ig_handle.strip.downcase)
+              else
+                []
+              end
 
-    # Carry the override_rate forward onto the new signup record
+    manual_rate = override_rate.presence || Vendor.override_rate_for(history)
     self.override_rate = manual_rate if override_rate.blank? && manual_rate.present?
 
-    return unless Vendor.pacific_lighthouse_event?(event)
+    return unless self_signup || price.blank? || price.to_f <= 0
 
-    # On self-signup (or when price isn't explicitly entered), override rate always wins
-    if self_signup || price.blank? || price.to_f <= 0
+    if manual_rate.present?
+      self.price = manual_rate.to_f
+    elsif event.respond_to?(:base_price) && event.base_price.present?
+      self.price = event.base_price.to_f
+    elsif ig_handle.present? && Vendor.pacific_lighthouse_event?(event)
       self.price = Vendor.calculated_pacific_price_for(ig_handle, event) || PACIFIC_MAX_RATE
     end
   end

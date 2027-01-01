@@ -50,7 +50,7 @@ class EventsController < ApplicationController
   def event_params
     params.require(:event).permit(
       :date, :title, :location, :notes, :start_time, :end_time, :address, :checkin_code,
-      :show_vendors, :max_vendors, :allow_vendor_signup, :show_to_non_admins
+      :show_vendors, :max_vendors, :allow_vendor_signup, :show_to_non_admins, :base_price
     )
   end
 end
