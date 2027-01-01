@@ -1,0 +1,343 @@
+
+<%
+  store = if defined?(@carmichael) && @carmichael.present?
+            @carmichael
+          elsif defined?(@locations) && @locations.present?
+            @locations.find { |l| l[:address].to_s.include?("6428") || l[:name].to_s.downcase.include?("carmichael") } || @locations.first
+          else
+            {}
+          end
+
+  store_name = store[:name].presence || "Sip and Game — Carmichael"
+  store_role = store[:role].presence || "Boba Café & Gaming Lounge"
+  store_address = store[:address].presence || "6428-A Fair Oaks Blvd, Carmichael, CA 95608"
+  store_phone = store[:phone].presence || "(916) 545-4038"
+  store_ig = store[:ig_handle].to_s.delete_prefix("@").presence || "sipandgame"
+  store_hours = store[:hours].presence || [
+    { days: "Monday", time: "Closed" },
+    { days: "Tuesday – Friday", time: "2:00 PM – 10:00 PM" },
+    { days: "Saturday", time: "11:00 AM – 10:00 PM" },
+    { days: "Sunday", time: "11:00 AM – 9:00 PM" }
+  ]
+  store_hours_note = store[:hours_note]
+  boba_url = "https://www.sipandgameboba.com/"
+  tcg_url = "https://www.sipandgametcg.com/"
+  store_description = store[:description].presence || "Boba first. Game on. Our Carmichael boba café and gaming lounge brings people together over drinks, four 60-inch console TVs, retro arcade play, board games, and trading card play in partnership with Just Win & Loot Games."
+  maps_url = "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode(store_address)}"
+
+  boba_menu = [
+    {
+      category: "House Milk Teas & Smoothies",
+      icon: "bi-cup-straw",
+      accent: "text-warning",
+      items: [
+        { name: "Panda Milk Tea", note: "House favorite" },
+        { name: "Tiger Milk Tea", note: "House favorite" },
+        { name: "Taro Milk Tea", note: "House favorite" },
+        { name: "Honeydew Smoothie", note: "Guest favorite" }
+      ]
+    },
+    {
+      category: "Refreshers, Fizz & Bites",
+      icon: "bi-droplet-half",
+      accent: "text-info",
+      items: [
+        { name: "Fruit Tea Refreshers", note: "Crisp, bright tea options" },
+        { name: "Tonic Fizz", note: "Sparkling café refresher" },
+        { name: "Café Snacks", note: "Available for dine-in & takeout" }
+      ]
+    }
+  ]
+%>
+
+<div id="content" class="py-4 text-light">
+  <!-- Top Bar -->
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-4">
+    <div>
+      <span class="badge rounded-pill carmichael-pill text-uppercase px-3 py-1 mb-2">
+        <i class="bi bi-shop me-1"></i>Sacramento Area Storefront
+      </span>
+      <h2 class="title text-white mb-1"><%= store_name %></h2>
+      <p class="text-white-50 mb-0 small"><%= store_role %></p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="<%= tcg_url %>"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="btn btn-outline-info btn-sm rounded-pill px-3">
+        <i class="bi bi-trophy me-1"></i>TCG Tournament Sign Up
+      </a>
+      <a href="<%= boba_url %>"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="btn btn-warning text-dark btn-sm rounded-pill px-3">
+        <i class="bi bi-bag-check-fill me-1"></i>Order Boba
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Store Card: Details + Hours -->
+  <div class="card carmichael-card text-white rounded-4 overflow-hidden shadow-sm mb-4">
+    <div style="height: 4px; background: linear-gradient(90deg, #ffc107, #0dcaf0);"></div>
+
+    <div class="card-body p-3 p-md-4">
+      <div class="row g-4">
+        <!-- Left Column: Info & Quick Actions -->
+        <div class="col-12 col-lg-7 d-flex flex-column">
+          <div class="mb-3">
+            <h3 class="fs-5 text-white mb-2">Boba First. Game On.</h3>
+            <p class="text-white-50 mb-0">
+              <%= store_description %>
+            </p>
+          </div>
+
+          <div class="carmichael-info-box rounded-3 p-3 mb-3 small">
+            <div class="d-flex align-items-start gap-2 mb-2">
+              <i class="bi bi-geo-alt-fill text-info mt-1 flex-shrink-0"></i>
+              <div>
+                <div class="text-white-50" style="font-size: 0.7rem; letter-spacing: 0.04em;">ADDRESS</div>
+                <a href="<%= maps_url %>"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="text-info text-decoration-underline">
+                  <%= store_address %>
+                </a>
+              </div>
+            </div>
+
+            <% if store_phone.present? %>
+              <div class="d-flex align-items-start gap-2 mb-2">
+                <i class="bi bi-telephone-fill text-warning mt-1 flex-shrink-0"></i>
+                <div>
+                  <div class="text-white-50" style="font-size: 0.7rem; letter-spacing: 0.04em;">PHONE</div>
+                  <a href="tel:<%= store_phone.gsub(/[^0-9]/, '') %>" class="text-light text-decoration-none">
+                    <%= store_phone %>
+                  </a>
+                </div>
+              </div>
+            <% end %>
+
+            <div class="d-flex align-items-start gap-2 mb-2">
+              <i class="bi bi-cup-straw text-warning mt-1 flex-shrink-0"></i>
+              <div>
+                <div class="text-white-50" style="font-size: 0.7rem; letter-spacing: 0.04em;">ONLINE BOBA ORDERING</div>
+                <a href="<%= boba_url %>"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="text-warning text-decoration-none">
+                  sipandgameboba.com
+                </a>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-trophy text-info mt-1 flex-shrink-0"></i>
+              <div>
+                <div class="text-white-50" style="font-size: 0.7rem; letter-spacing: 0.04em;">TCG TOURNAMENTS (CARMICHAEL)</div>
+                <a href="<%= tcg_url %>"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="text-info text-decoration-none">
+                  sipandgametcg.com
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Pills -->
+          <div class="mt-auto d-flex flex-wrap gap-2">
+            <a href="<%= boba_url %>"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="carmichael-link-pill text-decoration-none rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2">
+              <i class="bi bi-bag-check text-warning"></i>Order Boba Online
+            </a>
+
+            <a href="<%= tcg_url %>"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="carmichael-link-pill text-decoration-none rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2">
+              <i class="bi bi-trophy text-info"></i>TCG Tournaments
+            </a>
+
+            <a href="<%= maps_url %>"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="carmichael-link-pill text-decoration-none rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2">
+              <i class="bi bi-map text-info"></i>Directions
+            </a>
+
+            <% if store_phone.present? %>
+              <a href="tel:<%= store_phone.gsub(/[^0-9]/, '') %>"
+                 class="carmichael-link-pill text-decoration-none rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-telephone text-warning"></i>Call Store
+              </a>
+            <% end %>
+
+            <a href="https://instagram.com/<%= store_ig %>"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="carmichael-link-pill text-decoration-none rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2">
+              <i class="bi bi-instagram text-warning"></i>@<%= store_ig %>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Store Hours -->
+        <div class="col-12 col-lg-5">
+          <div class="rounded-4 p-3 p-md-4 h-100 border border-secondary border-opacity-25"
+               style="background-color: rgba(0, 0, 0, 0.25);">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <h3 class="fs-6 text-white mb-0">
+                <i class="bi bi-clock text-success me-2"></i>Store Hours
+              </h3>
+              <span class="badge rounded-pill bg-success bg-opacity-25 text-success border border-success border-opacity-25 small">
+                Walk-ins Welcome
+              </span>
+            </div>
+
+            <ul class="list-unstyled mb-2 small">
+              <% store_hours.each do |row| %>
+                <li class="d-flex justify-content-between align-items-center border-bottom border-secondary border-opacity-25 py-2">
+                  <span class="text-white-50"><%= row[:days] %></span>
+                  <span class="text-light"><%= row[:time] %></span>
+                </li>
+              <% end %>
+            </ul>
+
+            <% if store_hours_note.present? %>
+              <small class="text-white-50 d-block mt-2">
+                <i class="bi bi-info-circle me-1 text-warning"></i><%= store_hours_note %>
+              </small>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- What We Offer -->
+  <div class="row row-cols-1 row-cols-md-3 g-3 g-md-4 mb-4">
+    <div class="col">
+      <div class="carmichael-feature-card rounded-4 p-3 p-md-4 h-100">
+        <div class="rounded-circle bg-info bg-opacity-10 text-info d-inline-flex align-items-center justify-content-center mb-3"
+             style="width: 44px; height: 44px;">
+          <i class="bi bi-cup-straw fs-5"></i>
+        </div>
+        <h4 class="fs-6 text-white mb-2">Craft Boba &amp; Refreshers</h4>
+        <p class="small text-white-50 mb-0">
+          Signature milk teas, smoothies, fruit tea refreshers, Tonic Fizz drinks, and snacks made for hanging out or ordering ahead.
+        </p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="carmichael-feature-card rounded-4 p-3 p-md-4 h-100">
+        <div class="rounded-circle bg-warning bg-opacity-10 text-warning d-inline-flex align-items-center justify-content-center mb-3"
+             style="width: 44px; height: 44px;">
+          <i class="bi bi-controller fs-5"></i>
+        </div>
+        <h4 class="fs-6 text-white mb-2">Console, Arcade &amp; Board Games</h4>
+        <p class="small text-white-50 mb-0">
+          Play console games across four 60-inch TVs, hop on a retro arcade cabinet, or settle into a booth for board games.
+        </p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="carmichael-feature-card rounded-4 p-3 p-md-4 h-100 d-flex flex-column">
+        <div class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mb-3"
+             style="width: 44px; height: 44px;">
+          <i class="bi bi-trophy-fill fs-5"></i>
+        </div>
+        <h4 class="fs-6 text-white mb-2">TCG Tournaments &amp; Play</h4>
+        <p class="small text-white-50 mb-3">
+          In partnership with Just Win &amp; Loot Games, hosting Pokémon, Magic: The Gathering, and One Piece tournaments in Carmichael.
+        </p>
+        <a href="<%= tcg_url %>"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="mt-auto text-info small text-decoration-none">
+          View tournaments at sipandgametcg.com <i class="bi bi-box-arrow-up-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Embedded Boba & Drinks Menu -->
+  <div id="menu" class="card carmichael-card text-white rounded-4 overflow-hidden shadow-sm mb-4">
+    <div style="height: 3px; background: linear-gradient(90deg, #0dcaf0, #ffc107);"></div>
+    <div class="card-body p-3 p-md-4">
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-4">
+        <div>
+          <span class="badge rounded-pill carmichael-pill text-uppercase px-3 py-1 mb-2">
+            <i class="bi bi-cup-straw me-1"></i>In-Store Highlights
+          </span>
+          <h3 class="fs-5 text-white mb-0">Boba &amp; Café Menu</h3>
+        </div>
+        <a href="<%= boba_url %>"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-sm btn-outline-warning rounded-pill px-3">
+          <i class="bi bi-box-arrow-up-right me-1"></i>Order Online at sipandgameboba.com
+        </a>
+      </div>
+
+      <div class="row g-4">
+        <% boba_menu.each do |section| %>
+          <div class="col-12 col-md-6">
+            <div class="rounded-4 p-3 h-100 border border-secondary border-opacity-25"
+                 style="background-color: rgba(0, 0, 0, 0.22);">
+              <h4 class="fs-6 text-white mb-3 d-flex align-items-center gap-2">
+                <i class="bi <%= section[:icon] %> <%= section[:accent] %>"></i>
+                <span><%= section[:category] %></span>
+              </h4>
+
+              <div class="d-flex flex-column">
+                <% section[:items].each do |item| %>
+                  <div class="carmichael-menu-row d-flex justify-content-between align-items-start gap-3 py-2">
+                    <div>
+                      <div class="text-light small"><%= item[:name] %></div>
+                      <% if item[:note].present? %>
+                        <div class="text-white-50" style="font-size: 0.75rem;"><%= item[:note] %></div>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Press & Links Row -->
+  <div class="rounded-4 p-3 p-md-4 border border-secondary border-opacity-25 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3"
+       style="background-color: rgba(255, 255, 255, 0.03);">
+    <div>
+      <div class="text-white-50 small text-uppercase mb-1" style="letter-spacing: 0.04em;">
+        <i class="bi bi-newspaper text-warning me-1"></i>In the Press
+      </div>
+      <div class="text-white">
+        Featured in the Sacramento Business Journal: “Sip &amp; Game brings consoles, caffeine to Carmichael”
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+      <a href="https://www.bizjournals.com/sacramento/news/2025/10/06/sip-game-carmichael-video-games.html"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="btn btn-sm btn-outline-warning rounded-pill px-3 text-nowrap">
+        <i class="bi bi-box-arrow-up-right me-1"></i>Read Article
+      </a>
+      <a href="https://www.yelp.com/biz/sip-and-game-carmichael"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="btn btn-sm btn-outline-light rounded-pill px-3 text-nowrap">
+        <i class="fab fa-yelp me-1"></i>Yelp
+      </a>
+    </div>
+  </div>
+</div>

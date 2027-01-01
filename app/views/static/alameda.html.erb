@@ -1,0 +1,171 @@
+<style>
+  .alameda-card {
+    background-color: var(--bg-surface, #1b1f2b);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .alameda-feature-card {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+
+  .alameda-feature-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 193, 7, 0.4);
+  }
+
+  .alameda-info-box {
+    background-color: rgba(13, 202, 240, 0.08);
+    border: 1px solid rgba(13, 202, 240, 0.22);
+  }
+
+  .alameda-pill {
+    background-color: rgba(255, 193, 7, 0.12);
+    color: #ffda6a;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+  }
+
+  .alameda-link-pill {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e9ecef;
+    font-size: 0.82rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .alameda-link-pill:hover {
+    background-color: rgba(255, 193, 7, 0.15);
+    border-color: rgba(255, 193, 7, 0.4);
+    color: #ffc107;
+  }
+</style>
+
+<%
+  store = defined?(@lifes_sideboard) && @lifes_sideboard.present? ? @lifes_sideboard : {}
+
+  store_name = store[:name].presence || "Life's Sideboard — Alameda"
+  store_role = store[:role].presence || "East Bay TCG & Gaming Partner"
+  store_ig = store[:ig_handle].to_s.delete_prefix("@").presence || "lifessideboard"
+  store_description = store[:description].presence || "We're working with Life's Sideboard to bring a dedicated Alameda hub for trading card play, tournaments, and community events to the East Bay. Details, address, and hours will be announced soon."
+%>
+
+<div id="content" class="py-4 text-light">
+  <!-- Top Bar -->
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-4">
+    <div>
+      <span class="badge rounded-pill alameda-pill text-uppercase px-3 py-1 mb-2">
+        <i class="bi bi-hourglass-split me-1"></i>Coming Soon
+      </span>
+      <h2 class="title text-white mb-1"><%= store_name %></h2>
+      <p class="text-white-50 mb-0 small"><%= store_role %></p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="https://instagram.com/<%= store_ig %>"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="btn btn-warning text-dark btn-sm rounded-pill px-3">
+        <i class="bi bi-instagram me-1"></i>@<%= store_ig %>
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Coming Soon Card -->
+  <div class="card alameda-card text-white rounded-4 overflow-hidden shadow-sm mb-4">
+    <div style="height: 4px; background: linear-gradient(90deg, #0dcaf0, #ffc107);"></div>
+
+    <div class="card-body p-4 p-md-5 text-center">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 mb-3"
+           style="width: 68px; height: 68px;">
+        <i class="bi bi-shop fs-2"></i>
+      </div>
+
+      <h3 class="fs-4 text-white mb-2">Alameda Location Coming Soon</h3>
+      <p class="text-white-50 mb-4 mx-auto" style="max-width: 560px;">
+        <%= store_description %>
+      </p>
+
+      <div class="alameda-info-box rounded-4 p-3 p-md-4 mb-4 mx-auto text-start small" style="max-width: 520px;">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <i class="bi bi-geo-alt-fill text-info flex-shrink-0"></i>
+          <span class="text-white-50">Location: <span class="text-light">Alameda, CA (address TBA)</span></span>
+        </div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <i class="bi bi-clock text-success flex-shrink-0"></i>
+          <span class="text-white-50">Hours: <span class="text-light">TBA</span></span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-instagram text-warning flex-shrink-0"></i>
+          <span class="text-white-50">Updates:
+            <a href="https://instagram.com/<%= store_ig %>"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="text-warning text-decoration-none">
+              @<%= store_ig %>
+            </a>
+          </span>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="https://instagram.com/<%= store_ig %>"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-warning text-dark btn-sm rounded-pill px-4 py-2">
+          <i class="bi bi-instagram me-1"></i>Follow @<%= store_ig %>
+        </a>
+
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm rounded-pill px-4 py-2 d-inline-flex align-items-center gap-2"
+                disabled>
+          <i class="bi bi-trophy text-white-50"></i>View Upcoming Tournaments
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Highlights -->
+  <div class="row row-cols-1 row-cols-md-3 g-3 g-md-4 mb-4">
+    <div class="col">
+      <div class="alameda-feature-card rounded-4 p-3 p-md-4 h-100">
+        <div class="rounded-circle bg-warning bg-opacity-10 text-warning d-inline-flex align-items-center justify-content-center mb-3"
+             style="width: 44px; height: 44px;">
+          <i class="bi bi-trophy-fill fs-5"></i>
+        </div>
+        <h4 class="fs-6 text-white mb-2">The 5Ten Card Show Partner</h4>
+        <p class="small text-white-50 mb-0">
+          Co-founding East Bay trading card game and fighting game conventions alongside Sip and Game and Feast and Trade Show.
+        </p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="alameda-feature-card rounded-4 p-3 p-md-4 h-100">
+        <div class="rounded-circle bg-info bg-opacity-10 text-info d-inline-flex align-items-center justify-content-center mb-3"
+             style="width: 44px; height: 44px;">
+          <i class="bi bi-layers-fill fs-5"></i>
+        </div>
+        <h4 class="fs-6 text-white mb-2">TCG Community &amp; Play</h4>
+        <p class="small text-white-50 mb-0">
+          Connecting Alameda and East Bay players across local trading card games, casual meetups, and competitive events.
+        </p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="alameda-feature-card rounded-4 p-3 p-md-4 h-100">
+        <div class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mb-3"
+             style="width: 44px; height: 44px;">
+          <i class="bi bi-people-fill fs-5"></i>
+        </div>
+        <h4 class="fs-6 text-white mb-2">Local Shows &amp; Pop-Ups</h4>
+        <p class="small text-white-50 mb-0">
+          Follow both <span class="text-warning">@<%= store_ig %></span> and <span class="text-info">@sipandgame</span> for opening announcements and East Bay show updates.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

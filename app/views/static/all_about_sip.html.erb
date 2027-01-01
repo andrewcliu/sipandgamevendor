@@ -1,138 +1,183 @@
-<div id="about" class="py-3 py-md-4">
-  <div class="mb-4">
-    <h2 class="title fs-4 fs-md-2 mb-2">
-      <i class="bi bi-people-fill me-2 text-primary"></i>About Us
-    </h2>
-    <p class="text-white-50 mb-0">
-      Community-first trading card shows, pop-ups, and tabletop gaming across the Bay Area and Sacramento.
-    </p>
+<div id="about" class="py-4 text-light">
+  <!-- Header Bar -->
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-4">
+    <div>
+      <span class="badge rounded-pill carmichael-pill text-uppercase px-3 py-1 mb-2">
+        <i class="bi bi-people-fill me-1"></i>About Us
+      </span>
+      <h2 class="title text-white mb-1">All About Sip and Game</h2>
+      <p class="text-white-50 mb-0 small">
+        Community-first trading card shows, pop-ups, and tabletop gaming across the Bay Area and Sacramento.
+      </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <%= link_to carmichael_path, class: "btn btn-outline-light btn-sm rounded-pill px-3" do %>
+        <i class="bi bi-cup-straw me-1 text-warning"></i>Carmichael
+      <% end %>
+      <%= link_to alameda_path, class: "btn btn-outline-light btn-sm rounded-pill px-3" do %>
+        <i class="bi bi-shop me-1 text-warning"></i>Alameda
+      <% end %>
+    </div>
   </div>
 
   <!-- Brand Overview Cards -->
-  <div class="row row-cols-1 row-cols-md-2 g-3 g-md-4 mb-5">
+  <div class="row row-cols-1 row-cols-md-2 g-3 g-md-4 mb-4">
     <div class="col">
-      <div class="card h-100 shadow-sm border-0 overflow-hidden">
-        <div class="card-header bg-dark text-white py-3">
-          <h3 class="h5 subtitle mb-0">
-            <i class="bi bi-cup-straw me-2 text-warning"></i>Sip and Game
-          </h3>
-        </div>
-        <div class="card-body p-3 p-md-4">
-          <p class="text-light small mb-2">
+      <div class="card carmichael-card text-white rounded-4 overflow-hidden shadow-sm h-100">
+        <div style="height: 3px; background: linear-gradient(90deg, #ffc107, #0dcaf0);"></div>
+        <div class="card-body p-3 p-md-4 d-flex flex-column">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="rounded-circle bg-warning bg-opacity-10 text-warning d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                 style="width: 40px; height: 40px;">
+              <i class="bi bi-cup-straw fs-5"></i>
+            </div>
+            <div>
+              <h3 class="fs-5 text-white mb-0">Sip and Game</h3>
+              <span class="text-white-50 small">Boba &amp; Tabletop Gaming Lounge</span>
+            </div>
+          </div>
+
+          <p class="text-white-50 small mb-3">
             Our boba and tabletop gaming lounge in Carmichael, built as a welcoming third space for players, collectors, and families to hang out, play games, and grab a drink.
           </p>
-          <p class="text-white-50 small mb-0">
-            <i class="bi bi-geo-alt-fill me-1 text-warning"></i>6428-A Fair Oaks Blvd, Carmichael, CA
-          </p>
+
+          <div class="carmichael-info-box rounded-3 p-2 px-3 small mt-auto d-flex align-items-center gap-2">
+            <i class="bi bi-geo-alt-fill text-info flex-shrink-0"></i>
+            <span class="text-light">6428-A Fair Oaks Blvd, Carmichael, CA</span>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="col">
-      <div class="card h-100 shadow-sm border-0 overflow-hidden">
-        <div class="card-header bg-dark text-white py-3">
-          <h3 class="h5 subtitle mb-0">
-            <i class="bi bi-calendar-event me-2 text-warning"></i>Sip and Game Expo
-          </h3>
-        </div>
-        <div class="card-body p-3 p-md-4">
-          <p class="text-light small mb-2">
+      <div class="card carmichael-card text-white rounded-4 overflow-hidden shadow-sm h-100">
+        <div style="height: 3px; background: linear-gradient(90deg, #0dcaf0, #ffc107);"></div>
+        <div class="card-body p-3 p-md-4 d-flex flex-column">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="rounded-circle bg-info bg-opacity-10 text-info d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                 style="width: 40px; height: 40px;">
+              <i class="bi bi-calendar-event fs-5"></i>
+            </div>
+            <div>
+              <h3 class="fs-5 text-white mb-0">Sip and Game Expo</h3>
+              <span class="text-white-50 small">TCG Card Shows &amp; Trade Nights</span>
+            </div>
+          </div>
+
+          <p class="text-white-50 small mb-3">
             A Northern California TCG card show and community trade-night circuit focused on free admission, free parking whenever venues allow, and treating vendors as true partners.
           </p>
-          <p class="text-white-50 small mb-0">
-            <i class="bi bi-geo-alt-fill me-1 text-warning"></i>East Bay &amp; Sacramento (Home Venue: 1051 Pacific Marina, Alameda)
-          </p>
+
+          <div class="carmichael-info-box rounded-3 p-2 px-3 small mt-auto d-flex align-items-center gap-2">
+            <i class="bi bi-geo-alt-fill text-info flex-shrink-0"></i>
+            <span class="text-light">East Bay &amp; Sacramento (Home Venue: 1051 Pacific Marina, Alameda)</span>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Team Section -->
-  <h3 class="subtitle fs-5 fs-md-4 mb-3">
-    <i class="bi bi-star-fill me-2 text-warning"></i>Meet the Team
-  </h3>
-
-  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-md-4 mb-5">
-    <div class="col">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body p-3 p-md-4">
-          <h4 class="h5 subtitle text-white mb-1">Andrew</h4>
-          <span class="badge bg-primary mb-2">Co-Founder</span>
-          <p class="text-white-50 small mb-0">Sip and Game &amp; Sip and Game Expo</p>
-        </div>
-      </div>
+  <div class="card carmichael-card text-white rounded-4 overflow-hidden shadow-sm mb-4">
+    <div style="height: 3px; background: linear-gradient(90deg, #ffc107, #0dcaf0);"></div>
+    <div class="px-3 px-md-4 py-3 border-bottom border-secondary border-opacity-25 d-flex align-items-center gap-2">
+      <i class="bi bi-star-fill text-warning"></i>
+      <h3 class="fs-6 text-white mb-0">Meet the Team</h3>
     </div>
 
-    <div class="col">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body p-3 p-md-4">
-          <h4 class="h5 subtitle text-white mb-1">Derek</h4>
-          <span class="badge bg-info text-dark mb-2">Bay Area</span>
-          <p class="text-white-50 small mb-0">Sip and Game Expo Operations Coordinator</p>
+    <div class="p-3 p-md-4">
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        <div class="col">
+          <div class="carmichael-feature-card rounded-4 p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <h4 class="fs-6 text-white mb-0">Andrew</h4>
+              <span class="badge rounded-pill member-pill-info px-2 py-1">Co-Founder</span>
+            </div>
+            <p class="text-white-50 small mb-0">Sip and Game &amp; Sip and Game Expo</p>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body p-3 p-md-4">
-          <h4 class="h5 subtitle text-white mb-1">Kurt</h4>
-          <span class="badge bg-warning text-dark mb-2">Sacramento</span>
-          <p class="text-white-50 small mb-0">Sip and Game Expo Sacramento Co-Host</p>
+        <div class="col">
+          <div class="carmichael-feature-card rounded-4 p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <h4 class="fs-6 text-white mb-0">Derek</h4>
+              <span class="badge rounded-pill member-pill-neutral px-2 py-1">Bay Area</span>
+            </div>
+            <p class="text-white-50 small mb-0">Sip and Game Expo Operations Coordinator</p>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body p-3 p-md-4">
-          <h4 class="h5 subtitle text-white mb-1">Jeremy</h4>
-          <span class="badge bg-success mb-2">Co-Founder</span>
-          <p class="text-white-50 small mb-0">Sip and Game TCG @ Carmichael</p>
+        <div class="col">
+          <div class="carmichael-feature-card rounded-4 p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <h4 class="fs-6 text-white mb-0">Kurt</h4>
+              <span class="badge rounded-pill carmichael-pill px-2 py-1">Sacramento</span>
+            </div>
+            <p class="text-white-50 small mb-0">Sip and Game Expo Sacramento Co-Host</p>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col">
-      <div class="card h-100 shadow-sm border-0">
-        <div class="card-body p-3 p-md-4">
-          <h4 class="h5 subtitle text-white mb-1">Robert</h4>
-          <span class="badge bg-danger mb-2">Carmichael</span>
-          <p class="text-white-50 small mb-0">Food &amp; Bev @ Carmichael</p>
+        <div class="col">
+          <div class="carmichael-feature-card rounded-4 p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <h4 class="fs-6 text-white mb-0">Jeremy</h4>
+              <span class="badge rounded-pill member-pill-success px-2 py-1">Co-Founder</span>
+            </div>
+            <p class="text-white-50 small mb-0">Sip and Game TCG @ Carmichael</p>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="carmichael-feature-card rounded-4 p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <h4 class="fs-6 text-white mb-0">Robert</h4>
+              <span class="badge rounded-pill carmichael-pill px-2 py-1">Carmichael</span>
+            </div>
+            <p class="text-white-50 small mb-0">Food &amp; Bev @ Carmichael</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Exclusive Partners Section -->
-  <h3 class="subtitle fs-5 fs-md-4 mb-3">
-    <i class="bi bi-award-fill me-2 text-warning"></i>Exclusive Partners
-  </h3>
+  <div class="card carmichael-card text-white rounded-4 overflow-hidden shadow-sm">
+    <div style="height: 3px; background: linear-gradient(90deg, #0dcaf0, #ffc107);"></div>
+    <div class="px-3 px-md-4 py-3 border-bottom border-secondary border-opacity-25 d-flex align-items-center gap-2">
+      <i class="bi bi-award-fill text-warning"></i>
+      <h3 class="fs-6 text-white mb-0">Exclusive Partners</h3>
+    </div>
 
-  <div class="row row-cols-1 row-cols-md-2 g-3 g-md-4">
-    <div class="col">
-      <div class="card h-100 shadow-sm border-0 overflow-hidden">
-        <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
-          <div>
-            <h4 class="h5 subtitle mb-0">
-              <i class="bi bi-controller me-2 text-warning"></i>Life's Sideboard
-            </h4>
-            <small class="text-white-50">Exclusive TCG Host Partner</small>
+    <div class="p-3 p-md-4">
+      <div class="row row-cols-1 row-cols-md-2 g-3">
+        <div class="col">
+          <div class="carmichael-feature-card rounded-4 p-3 p-md-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <h4 class="fs-6 text-white mb-0 d-flex align-items-center gap-2">
+                  <i class="bi bi-controller text-warning"></i>
+                  <span>Life's Sideboard</span>
+                </h4>
+                <small class="text-white-50">Exclusive TCG Host Partner</small>
+              </div>
+              <a href="https://instagram.com/lifessideboard"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="carmichael-link-pill text-decoration-none rounded-pill px-3 py-1 d-inline-flex align-items-center gap-1 flex-shrink-0">
+                <i class="bi bi-instagram text-warning"></i>@lifessideboard
+              </a>
+            </div>
+
+            <p class="text-white-50 small mb-3">
+              Our exclusive East Bay TCG host partner, bringing competitive tournaments and community play to our Alameda events.
+            </p>
+
+            <div class="carmichael-info-box rounded-3 p-2 px-3 small mt-auto d-flex align-items-center gap-2">
+              <i class="bi bi-geo-alt-fill text-info flex-shrink-0"></i>
+              <span class="text-light">1051 Pacific Marina, Alameda, CA</span>
+            </div>
           </div>
-          <a href="https://instagram.com/lifessideboard"
-             target="_blank"
-             rel="noopener noreferrer"
-             class="badge bg-warning text-dark text-decoration-none">
-            <i class="bi bi-instagram me-1"></i>@lifessideboard
-          </a>
-        </div>
-        <div class="card-body p-3 p-md-4">
-          <p class="text-light small mb-2">
-            Our exclusive East Bay TCG host partner, bringing competitive tournaments and community play to our Alameda events.
-          </p>
-          <p class="text-white-50 small mb-0">
-            <i class="bi bi-geo-alt-fill me-1 text-warning"></i>1051 Pacific Marina, Alameda, CA
-          </p>
         </div>
       </div>
     </div>

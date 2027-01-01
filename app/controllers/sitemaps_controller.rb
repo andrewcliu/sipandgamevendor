@@ -2,7 +2,8 @@ class SitemapsController < ApplicationController
   def show
     @pages = [
       root_url,
-      tcg_locations_url,
+      carmichael_url,
+      alameda_url,
       gallery_url,
       all_about_sip_url,
       marketplace_requests_url,

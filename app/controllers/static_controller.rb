@@ -17,42 +17,34 @@ class StaticController < ApplicationController
 
   def expo_sponsor
   end
-  def tcg_locations
-    @locations = [
-      {
-        name: "Sip in Game",
-        role: "Retail Storefront & Tabletop Gaming Lounge",
-        address: "6428-A Fair Oaks Blvd, Carmichael, CA 95608",
-        phone: "(916) 545-4038",
-        hours: [
-          { days: "Mon – Tue", time: "Closed" },
-          { days: "Wed – Fri", time: "4:00 PM – 10:00 PM*" },
-          { days: "Saturday", time: "11:00 AM – 10:00 PM*" },
-          { days: "Sunday", time: "11:00 AM – 9:00 PM*" }
-        ],
-        hours_note: "*Closing hours may shift depending on TCG event schedules.",
-        description: "Boba & tabletop gaming lounge serving the Sacramento area.",
-        website_url: "https://sipandgametcg.com",
-        website_label: "sipandgametcg.com",
-        ig_handle: "sipandgame",
-        icon: "bi-cup-straw"
-      },
-      {
-        name: "Life's Sideboard",
-        role: "TCG Host Partner",
-        address: "1051 Pacific Marina, Alameda, CA",
-        phone: nil,
-        hours: [
-          { days: "Schedule", time: "Event & Pop-Up Hours" }
-        ],
-        hours_note: nil,
-        description: "Our East Bay TCG host partner at Pacific Lighthouse.",
-        website_url: nil,
-        website_label: nil,
-        ig_handle: "lifessideboard",
-        icon: "bi-controller"
-      }
-    ]
+  def carmichael
+    @carmichael = {
+      name: "Sip and Game — Carmichael",
+      role: "Boba Café & Gaming Lounge",
+      address: "6428-A Fair Oaks Blvd, Carmichael, CA 95608",
+      phone: "(916) 545-4038",
+      ig_handle: "sipandgame",
+      hours: [
+        { days: "Monday", time: "Closed" },
+        { days: "Tuesday – Friday", time: "2:00 PM – 10:00 PM" },
+        { days: "Saturday", time: "11:00 AM – 10:00 PM" },
+        { days: "Sunday", time: "11:00 AM – 9:00 PM" }
+      ],
+      hours_note: "Walk-ins welcome. Hours may vary on holidays — check @sipandgame for updates.",
+      description: "Boba first. Game on. Our Carmichael boba café and gaming lounge brings people together over drinks, four 60-inch console TVs, retro arcade play, board games, and trading card play in partnership with Just Win & Loot Games."
+    }
+  end
+  def alameda
+    @lifes_sideboard = {
+      name: "Life's Sideboard — Alameda",
+      role: "East Bay TCG & Gaming Partner",
+      address: "Alameda, CA",
+      phone: nil,
+      ig_handle: "lifessideboard",
+      hours: [],
+      hours_note: "Check @lifessideboard on Instagram for current hours, events, and updates.",
+      description: "Our Alameda-area gaming partner and co-founder of The 5Ten Card Show: bringing trading card play, tournaments, and community events to the East Bay."
+    }
   end
   def all_about_sip
   end

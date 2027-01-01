@@ -14,10 +14,128 @@
       </script>
     <% end %>
 
-    <% if params[:action] == 'tcg_locations' %>
-      <title><%= content_for(:title) || "TCG Locations & Venues | Sip and Game" %></title>
-      <meta name="description" content="Find Sip and Game Expo TCG venues across the Bay Area and Sacramento, including Pacific Lighthouse in Alameda, College of Alameda, and Sip in Game in Carmichael.">
-      <meta name="keywords" content="TCG locations Bay Area, card shows Alameda, Pacific Lighthouse card show, College of Alameda card show, Sip in Game Carmichael, Sacramento TCG events, Pokemon card show near me, One Piece TCG Bay Area">
+    <%
+      canonical_url = "#{request.base_url}#{request.path}"
+      default_og_image = "#{request.base_url}#{image_path('Untitled design.jpg')}"
+    %>
+
+    <% if params[:action] == 'carmichael' %>
+      <%
+        seo_title = content_for(:title) || "Sip and Game Carmichael | Boba Café, Gaming Lounge & TCG Tournaments"
+        seo_desc  = "Visit Sip and Game in Carmichael at 6428-A Fair Oaks Blvd. Order craft boba online at sipandgameboba.com, play on four 60-inch console TVs and retro arcade cabinets, or sign up for Pokémon, Magic, and One Piece TCG tournaments at sipandgametcg.com."
+        seo_keys  = "Sip and Game Carmichael, boba tea Carmichael, boba cafe near me, gaming lounge Sacramento, TCG tournaments Carmichael, Pokemon TCG Sacramento, Magic The Gathering Carmichael, One Piece TCG Sacramento, 6428 Fair Oaks Blvd, Just Win and Loot Games"
+      %>
+      <title><%= seo_title %></title>
+      <meta name="description" content="<%= seo_desc %>">
+      <meta name="keywords" content="<%= seo_keys %>">
+      <link rel="canonical" href="<%= canonical_url %>">
+
+      <!-- Open Graph -->
+      <meta property="og:type" content="website">
+      <meta property="og:site_name" content="Sip and Game">
+      <meta property="og:title" content="<%= seo_title %>">
+      <meta property="og:description" content="<%= seo_desc %>">
+      <meta property="og:url" content="<%= canonical_url %>">
+      <meta property="og:image" content="<%= default_og_image %>">
+
+      <!-- Twitter Card -->
+      <meta name="twitter:card" content="summary_large_image">
+      <meta name="twitter:title" content="<%= seo_title %>">
+      <meta name="twitter:description" content="<%= seo_desc %>">
+      <meta name="twitter:image" content="<%= default_og_image %>">
+
+      <!-- Local SEO Structured Data -->
+      <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "CafeOrCoffeeShop",
+          "name": "Sip and Game — Carmichael",
+          "description": "<%= j seo_desc %>",
+          "url": "<%= canonical_url %>",
+          "telephone": "+1-916-545-4038",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "6428-A Fair Oaks Blvd",
+            "addressLocality": "Carmichael",
+            "addressRegion": "CA",
+            "postalCode": "95608",
+            "addressCountry": "US"
+          },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday"],
+              "opens": "14:00",
+              "closes": "22:00"
+            },
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": "Saturday",
+              "opens": "11:00",
+              "closes": "22:00"
+            },
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": "Sunday",
+              "opens": "11:00",
+              "closes": "21:00"
+            }
+          ],
+          "sameAs": [
+            "https://www.sipandgameboba.com/",
+            "https://www.sipandgametcg.com/",
+            "https://www.instagram.com/sipandgame",
+            "https://www.yelp.com/biz/sip-and-game-carmichael",
+            "https://www.facebook.com/profile.php?id=61581559299903"
+          ]
+        }
+      </script>
+
+    <% elsif params[:action] == 'alameda' %>
+      <%
+        seo_title = content_for(:title) || "Life's Sideboard Alameda | Coming Soon | Sip and Game"
+        seo_desc  = "Life's Sideboard is coming soon to Alameda, CA as our East Bay TCG and gaming partner. Follow @lifessideboard and @sipandgame for opening announcements, local tournaments, and The 5Ten Card Show updates."
+        seo_keys  = "Life's Sideboard Alameda, Alameda TCG store, East Bay card shop, Alameda Pokemon TCG, Alameda Magic The Gathering, One Piece TCG East Bay, Sip and Game Alameda, The 5Ten Card Show, coming soon card shop Alameda"
+      %>
+      <title><%= seo_title %></title>
+      <meta name="description" content="<%= seo_desc %>">
+      <meta name="keywords" content="<%= seo_keys %>">
+      <link rel="canonical" href="<%= canonical_url %>">
+
+      <!-- Open Graph -->
+      <meta property="og:type" content="website">
+      <meta property="og:site_name" content="Sip and Game">
+      <meta property="og:title" content="<%= seo_title %>">
+      <meta property="og:description" content="<%= seo_desc %>">
+      <meta property="og:url" content="<%= canonical_url %>">
+      <meta property="og:image" content="<%= default_og_image %>">
+
+      <!-- Twitter Card -->
+      <meta name="twitter:card" content="summary_large_image">
+      <meta name="twitter:title" content="<%= seo_title %>">
+      <meta name="twitter:description" content="<%= seo_desc %>">
+      <meta name="twitter:image" content="<%= default_og_image %>">
+
+      <!-- Structured Data -->
+      <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "name": "Life's Sideboard — Alameda",
+          "description": "<%= j seo_desc %>",
+          "url": "<%= canonical_url %>",
+          "areaServed": {
+            "@type": "City",
+            "name": "Alameda",
+            "addressRegion": "CA"
+          },
+          "sameAs": [
+            "https://www.instagram.com/lifessideboard",
+            "https://www.instagram.com/sipandgame"
+          ]
+        }
+      </script>
+
     <% elsif params[:action] == 'gallery' %>
       <title><%= content_for(:title) || "Sip and Game Gallery" %></title>
       <meta name="description" content="Explore Sip & Game’s gallery — showcasing our card shows, TCG events, gaming lounge, boba creations, and community moments across the Bay Area and Sacramento.">
@@ -112,9 +230,30 @@
               <% end %>
             </li>
 
-            <li class="nav-item">
-              <%= link_to "Locations", tcg_locations_path,
-                    class: "nav-link px-3 rounded-pill small text-uppercase #{current_page?(tcg_locations_path) ? 'active bg-white bg-opacity-10 text-warning' : 'text-light'}" %>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle px-3 rounded-pill small text-uppercase <%= (current_page?(carmichael_path) || current_page?(alameda_path)) ? 'active bg-white bg-opacity-10 text-warning' : 'text-light' %>"
+                 href="#"
+                 id="locationsDropdown"
+                 role="button"
+                 data-bs-toggle="dropdown"
+                 aria-expanded="false">
+                Locations
+              </a>
+              <ul class="dropdown-menu dropdown-menu-dark border border-secondary border-opacity-25 rounded-3 shadow"
+                  aria-labelledby="locationsDropdown"
+                  style="background-color: rgba(20, 23, 32, 0.98);">
+                <li>
+                  <%= link_to "Carmichael", carmichael_path,
+                        class: "dropdown-item small #{current_page?(carmichael_path) ? 'active bg-warning bg-opacity-25 text-warning' : 'text-light'}" %>
+                </li>
+                <li>
+                  <%= link_to alameda_path,
+                        class: "dropdown-item small d-flex align-items-center justify-content-between gap-2 #{current_page?(alameda_path) ? 'active bg-warning bg-opacity-25 text-warning' : 'text-light'}" do %>
+                    <span>Alameda</span>
+                    <span class="badge rounded-pill bg-warning bg-opacity-25 text-warning" style="font-size: 0.65rem;">Soon</span>
+                  <% end %>
+                </li>
+              </ul>
             </li>
 
             <li class="nav-item">
@@ -208,24 +347,15 @@
       </div>
     <% end %>
 
-    <% if params[:controller].to_s == 'static' && params[:action].to_s != 'dashboard' %>
+    <% if current_page?(root_path) %>
       <div id="header">
         <div>
           <%= image_tag('logo.png', alt:'sip and game logo') %>
+          <h1 class='title'>
+            DRINK, EAT, GAME <br> <span class='notes'> REPEAT </span>
+          </h1>
 
-          <% if params[:action] == 'boba_tea_menu' %>
-            <h1 class='title'> FOOD & BEVERAGE <br> <span class='notes'> MENU </span></h1>
-          <% elsif params[:action] == 'gallery' %>
-            <h1 class="title">
-              DRINK, EAT, GAME <br> <span class='notes'> MAKE MEMORIES </span>
-            </h1>
-          <% else %>
-            <h1 class='title'>
-              DRINK, EAT, GAME <br> <span class='notes'> REPEAT </span>
-            </h1>
-          <% end %>
-
-          <% if current_page?(root_path) && (spotlight = daily_spotlight_vendor).present? %>
+          <% if (spotlight = daily_spotlight_vendor).present? %>
             <% spotlight_handle = spotlight.ig_handle.delete_prefix("@") %>
             <% spotlight_event = spotlight.event %>
             <% spotlight_name = spotlight.name.present? ? spotlight.name.titleize : "@#{spotlight_handle}" %>
@@ -305,6 +435,44 @@
           <% end %>
         </div>
       </div>
+    <% elsif params[:action].to_s != 'dashboard' %>
+      <%
+        page_label = if content_for?(:page_title)
+                       content_for(:page_title)
+                     elsif params[:action] == 'carmichael'
+                       "Carmichael Store"
+                     elsif params[:action] == 'alameda'
+                       "Alameda — Life's Sideboard"
+                     elsif params[:action] == 'gallery'
+                       "Gallery"
+                     elsif params[:action] == 'all_about_sip'
+                       "About Sip and Game"
+                     elsif controller_name == 'vendors' && params[:action] == 'directory'
+                       "Vendor Directory"
+                     elsif controller_name == 'marketplace_requests'
+                       "Marketplace"
+                     elsif controller_name == 'events'
+                       "Card Shows & Events"
+                     elsif controller_name == 'vendor_sessions'
+                       "Vendor Portal"
+                     elsif controller_name == 'attendee_sessions' || (controller_name == 'attendees' && params[:action] == 'new')
+                       "Member Check-In"
+                     else
+                       params[:action].to_s.humanize
+                     end
+      %>
+      <div class="border-bottom border-secondary border-opacity-25 position-relative"
+           style="background: linear-gradient(90deg, rgba(27, 31, 43, 0.98) 0%, rgba(13, 202, 240, 0.08) 50%, rgba(255, 193, 7, 0.08) 100%);">
+        <div style="height: 2px; background: linear-gradient(90deg, #0dcaf0, #ffc107);"></div>
+        <div class="container py-2 d-flex align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2 small">
+            <%= link_to "Home", root_path, class: "text-white-50 text-decoration-none" %>
+            <span class="text-white-50">/</span>
+            <span class="text-light"><%= page_label %></span>
+          </div>
+          <span class="text-white-50 small d-none d-sm-inline">Sip and Game</span>
+        </div>
+      </div>
     <% end %>
 
     <main class="container flex-grow-1">
@@ -328,7 +496,13 @@
                 <%= link_to "Home", root_path, class: "text-light text-decoration-none" %>
               </li>
               <li class="mb-2">
-                <%= link_to "TCG Locations", tcg_locations_path, class: "text-light text-decoration-none" %>
+                <%= link_to "Carmichael Store", carmichael_path, class: "text-light text-decoration-none" %>
+              </li>
+              <li class="mb-2">
+                <%= link_to alameda_path, class: "text-light text-decoration-none d-inline-flex align-items-center gap-2" do %>
+                  <span>Alameda (Life's Sideboard)</span>
+                  <span class="badge rounded-pill bg-warning bg-opacity-25 text-warning" style="font-size: 0.65rem;">Soon</span>
+                <% end %>
               </li>
               <li class="mb-2">
                 <%= link_to "Vendors", directory_vendors_path, class: "text-light text-decoration-none" %>
@@ -418,7 +592,7 @@
           <div class="col-md-4">
             <h5 class="subtitle text-warning mb-3">Locations</h5>
             <p class="small mb-3">
-              <span class="d-block text-white">Sip in Game (Carmichael)</span>
+              <span class="d-block text-white">Sip and Game (Carmichael)</span>
               <i class="fa-solid fa-location-dot me-1 text-warning"></i>
               <span class="text-light">6428-A Fair Oaks Blvd, Carmichael, CA 95608</span>
             </p>

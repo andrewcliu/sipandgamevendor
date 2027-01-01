@@ -52,6 +52,8 @@ Rails.application.routes.draw do
 
   # Optional: self-service "Forgot PIN" via email/username
   resource :pin_reset, only: [:new, :create, :edit, :update]
+  get "alameda", to: "static#alameda", as: :alameda
+  get "carmichael", to: "static#carmichael", as: :carmichael
   get "/checkin", to: "qr_redirects#show", defaults: { slug: "checkin" }, as: :checkin_qr
   get "/qr/:slug", to: "qr_redirects#show", as: :public_qr_redirect
   # Standalone vendor self-service profile (not tied to an event)
@@ -65,7 +67,6 @@ Rails.application.routes.draw do
   get "login", to: "sessions#new"
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
-  get "tcg_locations", to: "static#tcg_locations", as: :tcg_locations
   get "gallery" => "static#gallery"
   get "all_about_sip" => "static#all_about_sip"
   root "static#index"
