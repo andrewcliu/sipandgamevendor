@@ -1,0 +1,23 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  event: one
+  setup_time: 2026-12-31 22:46:56
+  clean_up_time: 2026-12-31 22:46:56
+  description: MyText
+  load_in_instructions: MyText
+  contact_name: MyString
+  contact_phone: MyString
+  contact_email: MyString
+  contact_ig_handle: MyString
+
+two:
+  event: two
+  setup_time: 2026-12-31 22:46:56
+  clean_up_time: 2026-12-31 22:46:56
+  description: MyText
+  load_in_instructions: MyText
+  contact_name: MyString
+  contact_phone: MyString
+  contact_email: MyString
+  contact_ig_handle: MyString

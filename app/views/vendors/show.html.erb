@@ -281,11 +281,13 @@
             <th>Location</th>
             <th class="text-center">Tables</th>
             <th class="text-center">Payment Status</th>
+            <th class="text-end pe-4">Event Info</th>
           </tr>
         </thead>
         <tbody>
           <% if @vendor_history.any? %>
             <% @vendor_history.each do |reg| %>
+              <% info = reg.event&.event_info %>
               <tr>
                 <td class="ps-4 py-3 text-white"><%= reg.event&.title || "Event" %></td>
                 <td class="text-white-50 small py-3"><%= reg.event&.date&.strftime("%b %-d, %Y") || "TBD" %></td>
@@ -300,11 +302,23 @@
                     <span class="portal-chip">Pending</span>
                   <% end %>
                 </td>
+                <td class="text-end pe-4 py-3">
+                  <% if info.present? %>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-info rounded-pill px-3"
+                            data-bs-toggle="modal"
+                            data-bs-target="#eventInfoModal-<%= reg.event.id %>">
+                      <i class="fa-solid fa-circle-info me-1"></i>View Info
+                    </button>
+                  <% else %>
+                    <span class="text-white-50 small">-</span>
+                  <% end %>
+                </td>
               </tr>
             <% end %>
           <% else %>
             <tr>
-              <td colspan="5" class="text-center text-white-50 py-5">No event registrations found yet.</td>
+              <td colspan="6" class="text-center text-white-50 py-5">No event registrations found yet.</td>
             </tr>
           <% end %>
         </tbody>
@@ -312,3 +326,85 @@
     </div>
   </section>
 </div>
+
+<!-- Event Info Modals -->
+<% if @vendor_history.any? %>
+  <% @vendor_history.map(&:event).compact.uniq(&:id).each do |event| %>
+    <% info = event.event_info %>
+    <% next unless info.present? %>
+
+    <div class="modal fade" id="eventInfoModal-<%= event.id %>" tabindex="-1" aria-labelledby="eventInfoModalLabel-<%= event.id %>" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content bg-dark text-white border border-secondary border-opacity-50 rounded-4 overflow-hidden">
+          <div style="height: 3px; background: linear-gradient(90deg, #0dcaf0, #ffc107);"></div>
+
+          <div class="modal-header border-secondary border-opacity-25">
+            <div>
+              <h5 class="modal-title text-white mb-0" id="eventInfoModalLabel-<%= event.id %>"><%= event.title %></h5>
+              <div class="small text-white-50 mt-1">
+                <%= event.date&.strftime("%b %-d, %Y") %>
+                <% if event.location.present? %> &middot; <%= event.location %><% end %>
+              </div>
+            </div>
+            <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+
+          <div class="modal-body p-4 d-flex flex-column gap-3 small">
+            <% if info.setup_window.present? || info.clean_up_window.present? %>
+              <div class="portal-tile p-3">
+                <div class="portal-eyebrow mb-2">Schedule</div>
+                <% if info.setup_window.present? %>
+                  <div class="mb-1"><i class="fa-solid fa-dolly text-warning me-2"></i><span class="text-white-50">Setup:</span> <span class="text-white"><%= info.setup_window %></span></div>
+                <% end %>
+                <% if info.clean_up_window.present? %>
+                  <div><i class="fa-solid fa-broom text-info me-2"></i><span class="text-white-50">Clean-Up:</span> <span class="text-white"><%= info.clean_up_window %></span></div>
+                <% end %>
+              </div>
+            <% end %>
+
+            <% if info.load_in_instructions.present? %>
+              <div class="portal-tile p-3">
+                <div class="portal-eyebrow mb-2">Load-In Instructions</div>
+                <div class="text-white-50"><%= simple_format(info.load_in_instructions, {}, wrapper_tag: "span") %></div>
+              </div>
+            <% end %>
+
+            <% if info.description.present? %>
+              <div class="portal-tile p-3">
+                <div class="portal-eyebrow mb-2">Vendor Rundown</div>
+                <div class="text-white-50"><%= simple_format(info.description, {}, wrapper_tag: "span") %></div>
+              </div>
+            <% end %>
+
+            <% if [info.contact_name, info.contact_phone, info.contact_email, info.contact_ig_handle].any?(&:present?) %>
+              <div class="portal-tile p-3">
+                <div class="portal-eyebrow mb-2">Day-Of Contact</div>
+                <div class="d-flex flex-column gap-1">
+                  <% if info.contact_name.present? %>
+                    <div class="text-white"><i class="fa-solid fa-user text-warning me-2"></i><%= info.contact_name %></div>
+                  <% end %>
+                  <% if info.contact_phone.present? %>
+                    <div class="text-light"><i class="fa-solid fa-phone text-warning me-2"></i><%= info.contact_phone %></div>
+                  <% end %>
+                  <% if info.contact_email.present? %>
+                    <div class="text-light"><i class="fa-solid fa-envelope text-warning me-2"></i><%= info.contact_email %></div>
+                  <% end %>
+                  <% if info.contact_ig_handle.present? %>
+                    <% clean_contact_ig = info.contact_ig_handle.delete_prefix("@") %>
+                    <a href="https://instagram.com/<%= clean_contact_ig %>" target="_blank" rel="noopener noreferrer" class="text-info text-decoration-none">
+                      <i class="fa-brands fa-instagram text-warning me-2"></i>@<%= clean_contact_ig %>
+                    </a>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="modal-footer border-secondary border-opacity-25">
+            <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>

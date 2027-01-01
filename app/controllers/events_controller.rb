@@ -4,7 +4,7 @@ class EventsController < ApplicationController
   before_action :set_event, only: [:edit, :update, :destroy]
 
   def show
-    @event = Event.includes(:vendors).find(params[:id])
+    @event = Event.includes(:vendors, :event_info).find(params[:id])
     if !current_user&.admin? && !@event.show_to_non_admins?
       redirect_to dashboard_path, alert: "You don't have access to this event."
     end
@@ -12,9 +12,11 @@ class EventsController < ApplicationController
 
   def new
     @event = Event.new
+    @event.build_event_info
   end
 
   def edit
+    @event.build_event_info if @event.event_info.blank?
   end
 
   def create
@@ -50,7 +52,18 @@ class EventsController < ApplicationController
   def event_params
     params.require(:event).permit(
       :date, :title, :location, :notes, :start_time, :end_time, :address, :checkin_code,
-      :show_vendors, :max_vendors, :allow_vendor_signup, :show_to_non_admins, :base_price
+      :show_vendors, :max_vendors, :allow_vendor_signup, :show_to_non_admins, :base_price,
+      event_info_attributes: %i[
+        id
+        setup_time
+        clean_up_time
+        description
+        load_in_instructions
+        contact_name
+        contact_phone
+        contact_email
+        contact_ig_handle
+      ]
     )
   end
 end

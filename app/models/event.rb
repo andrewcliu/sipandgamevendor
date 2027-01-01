@@ -2,7 +2,8 @@ class Event < ApplicationRecord
   has_many :check_ins, dependent: :destroy
   has_many :attendees, through: :check_ins
   has_many :vendors, dependent: :destroy
-
+  has_one :event_info, dependent: :destroy
+  accepts_nested_attributes_for :event_info, update_only: true
   validates :checkin_code, uniqueness: true, allow_blank: true
   validates :max_vendors, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validates :base_price, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2027_01_01_063459) do
+ActiveRecord::Schema[7.2].define(version: 2027_01_01_064656) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -54,6 +54,21 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_063459) do
     t.index ["attendee_id", "event_id"], name: "index_check_ins_on_attendee_id_and_event_id", unique: true
     t.index ["attendee_id"], name: "index_check_ins_on_attendee_id"
     t.index ["event_id"], name: "index_check_ins_on_event_id"
+  end
+
+  create_table "event_infos", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.time "setup_time"
+    t.time "clean_up_time"
+    t.text "description"
+    t.text "load_in_instructions"
+    t.string "contact_name"
+    t.string "contact_phone"
+    t.string "contact_email"
+    t.string "contact_ig_handle"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_event_infos_on_event_id", unique: true
   end
 
   create_table "events", force: :cascade do |t|
@@ -151,6 +166,7 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_063459) do
   add_foreign_key "attendee_rewards", "attendees"
   add_foreign_key "check_ins", "attendees"
   add_foreign_key "check_ins", "events"
+  add_foreign_key "event_infos", "events"
   add_foreign_key "marketplace_requests", "attendees"
   add_foreign_key "marketplace_requests", "vendors"
   add_foreign_key "vendors", "events"
