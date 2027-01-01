@@ -31,7 +31,7 @@ class StaticController < ApplicationController
         { days: "Sunday", time: "11:00 AM – 9:00 PM" }
       ],
       hours_note: "Walk-ins welcome. Hours may vary on holidays — check @sipandgame for updates.",
-      description: "Boba first. Game on. Our Carmichael boba café and gaming lounge brings people together over drinks, four 60-inch console TVs, retro arcade play, board games, and trading card play in partnership with Just Win & Loot Games."
+      description: "Boba first. Game on. Our Carmichael boba café and gaming lounge brings people together over drinks, four 60-inch console TVs, retro arcade play, board games, and trading card play."
     }
   end
   def alameda
