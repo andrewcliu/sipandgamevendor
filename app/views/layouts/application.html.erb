@@ -192,7 +192,7 @@
     <link rel="manifest" href="/manifest.json">
     <%= favicon_link_tag 'Untitled design.jpg', type: 'image/jpeg' %>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" data-turbo-eval="false"></script>
     <link rel="apple-touch-icon" href="<%= image_path('Untitled design.jpg') %>">
     <%= stylesheet_link_tag 'application', media: 'all' %>
     <%= javascript_importmap_tags %>
@@ -200,7 +200,7 @@
 
   <body>
     <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top border-bottom border-secondary border-opacity-25 py-2"
-         style="background-color: rgba(20, 23, 32, 0.96); backdrop-filter: blur(8px);">
+         style="background-color: rgba(20, 23, 32, 0.96); backdrop-filter: blur(8px); z-index: 1050;">
       <div class="container">
 
         <!-- Brand Logo (Mobile + Desktop) -->
@@ -231,7 +231,7 @@
               <% end %>
             </li>
 
-            <li class="nav-item dropdown">
+            <li class="nav-item dropdown" style="overflow: visible;">
               <a class="nav-link dropdown-toggle px-3 rounded-pill small text-uppercase <%= (current_page?(carmichael_path) || current_page?(alameda_path)) ? 'active bg-white bg-opacity-10 text-warning' : 'text-light' %>"
                  href="#"
                  id="locationsDropdown"
@@ -242,7 +242,7 @@
               </a>
               <ul class="dropdown-menu dropdown-menu-dark border border-secondary border-opacity-25 rounded-3 shadow"
                   aria-labelledby="locationsDropdown"
-                  style="background-color: rgba(20, 23, 32, 0.98);">
+                  style="background-color: rgba(20, 23, 32, 0.98); z-index: 1060;">
                 <li>
                   <%= link_to "Carmichael", carmichael_path,
                         class: "dropdown-item small #{current_page?(carmichael_path) ? 'active bg-warning bg-opacity-25 text-warning' : 'text-light'}" %>
@@ -619,5 +619,52 @@
     </footer>
 
     <%= render "shared/checkin_modal" %>
+
+    <script>
+      function initLocationsDropdown() {
+        var el = document.getElementById("locationsDropdown");
+        if (!el || !window.bootstrap || !bootstrap.Dropdown) return;
+        bootstrap.Dropdown.getOrCreateInstance(el);
+      }
+
+      document.addEventListener("DOMContentLoaded", initLocationsDropdown);
+      document.addEventListener("turbo:load", initLocationsDropdown);
+    </script>
+    <script>
+      if (!window.__locationsDropdownBound) {
+        window.__locationsDropdownBound = true;
+
+        document.addEventListener("click", function (e) {
+          var toggle = e.target.closest("#locationsDropdown");
+          var menu = document.querySelector('[aria-labelledby="locationsDropdown"]');
+          if (!menu) return;
+
+          if (toggle) {
+            e.preventDefault();
+            e.stopPropagation();
+            var isOpen = menu.classList.toggle("show");
+            toggle.classList.toggle("show", isOpen);
+            toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          } else if (!e.target.closest('[aria-labelledby="locationsDropdown"]')) {
+            menu.classList.remove("show");
+            var btn = document.getElementById("locationsDropdown");
+            if (btn) {
+              btn.classList.remove("show");
+              btn.setAttribute("aria-expanded", "false");
+            }
+          }
+        });
+
+        document.addEventListener("turbo:before-cache", function () {
+          var menu = document.querySelector('[aria-labelledby="locationsDropdown"]');
+          var btn = document.getElementById("locationsDropdown");
+          if (menu) menu.classList.remove("show");
+          if (btn) {
+            btn.classList.remove("show");
+            btn.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+    </script>
   </body>
 </html>
