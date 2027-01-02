@@ -1,4 +1,10 @@
 <div class="dash container py-4 py-md-5 text-white">
+  <%
+    has_floor_map_modal = @event.floor_map&.image&.attached?
+    modal_floor_tables = has_floor_map_modal ? @event.floor_map.floor_tables.where(active: true).order(:label, :id) : []
+    modal_assignments_by_table_id = @event.respond_to?(:table_assignments) ? @event.table_assignments.index_by(&:floor_table_id) : {}
+  %>
+
   <!-- Top Bar / Header -->
   <div class="dash-topbar d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3 pb-4 mb-4">
     <div>
@@ -19,6 +25,14 @@
 
       <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
         <h1 class="h4 text-white mb-0"><%= @event.title %></h1>
+        <% if has_floor_map_modal %>
+          <button type="button"
+                  class="btn btn-sm btn-outline-info dash-btn-ghost px-3"
+                  data-bs-toggle="modal"
+                  data-bs-target="#eventFloorMapModal-<%= @event.id %>">
+            <i class="bi bi-map me-1"></i>Floor Map
+          </button>
+        <% end %>
         <% if current_user&.admin? %>
           <%= link_to edit_event_path(@event), class: "btn btn-sm btn-dark dash-btn-ghost px-3" do %>
             <i class="bi bi-pencil-square me-1 text-warning"></i>Edit
@@ -211,6 +225,57 @@
     </div>
   </div>
 </div>
+
+<% if has_floor_map_modal %>
+  <div class="modal fade" id="eventFloorMapModal-<%= @event.id %>" tabindex="-1" aria-labelledby="eventFloorMapModalLabel-<%= @event.id %>" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-white border border-secondary border-opacity-50">
+        <div class="modal-header border-secondary border-opacity-25">
+          <div>
+            <h5 class="modal-title mb-0" id="eventFloorMapModalLabel-<%= @event.id %>"><%= @event.title %> — Floor Map</h5>
+            <div class="small text-white-50"><%= @event.floor_map.name %> · <%= @event.date.strftime("%b %d, %Y") %></div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="position-relative border border-secondary border-opacity-50 rounded-3 overflow-hidden">
+            <%= image_tag @event.floor_map.image, alt: @event.floor_map.name, class: "w-100 d-block user-select-none" %>
+
+            <% modal_floor_tables.each do |table| %>
+              <% assignment = modal_assignments_by_table_id[table.id] %>
+              <% taken = assignment.present? && assignment.status != "available" %>
+              <% vendor = assignment&.vendor %>
+              <% vendor_label = vendor&.try(:business_name).presence || vendor&.try(:name).presence || vendor&.try(:handle).presence %>
+              <% show_vendor = taken && vendor_label.present? %>
+              <% price = table.price_override.presence || @event.base_price %>
+              <% price_label = price.present? ? number_to_currency(price, precision: 0) : nil %>
+              <% pin_title = [table.label, price_label, (show_vendor ? vendor_label : "Open")].compact.join(" · ") %>
+              <% dims = table.respond_to?(:horizontal?) && table.horizontal? ? "width: 34px; height: 20px;" : "width: 20px; height: 34px;" %>
+
+              <div class="rounded-1 position-absolute shadow <%= taken ? 'bg-secondary' : 'bg-warning' %>"
+                   style="left: <%= table.x_pct %>%; top: <%= table.y_pct %>%; <%= dims %> transform: translate(-50%, -50%);"
+                   title="<%= pin_title %>">
+                <% if show_vendor %>
+                  <span class="badge bg-dark bg-opacity-75 text-white text-truncate position-absolute start-100 top-50 translate-middle-y ms-1 px-1"
+                        style="font-size: 0.62rem; max-width: 96px; pointer-events: none;"
+                        title="<%= vendor_label %>">
+                    <%= vendor_label %>
+                  </span>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+          <div class="small text-white-50 mt-2">
+            Yellow = open, gray = assigned.
+          </div>
+        </div>
+        <div class="modal-footer border-secondary border-opacity-25">
+          <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
 
 <script>
   (function() {

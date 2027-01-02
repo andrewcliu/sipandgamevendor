@@ -4,7 +4,7 @@ class EventsController < ApplicationController
   before_action :set_event, only: [:edit, :update, :destroy]
 
   def show
-    @event = Event.includes(:vendors, :event_info).find(params[:id])
+    @event = Event.includes(:vendors, :event_info, :floor_map).find(params[:id])
     if !current_user&.admin? && !@event.show_to_non_admins?
       redirect_to dashboard_path, alert: "You don't have access to this event."
     end
@@ -53,6 +53,7 @@ class EventsController < ApplicationController
     params.require(:event).permit(
       :date, :title, :location, :notes, :start_time, :end_time, :address, :checkin_code,
       :show_vendors, :max_vendors, :allow_vendor_signup, :show_to_non_admins, :base_price,
+      :floor_map_id, :enable_floor_map,
       event_info_attributes: %i[
         id
         setup_time

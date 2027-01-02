@@ -33,6 +33,9 @@
         <%= link_to vendors_path, class: "btn btn-dark btn-sm px-3 py-2 dash-btn-ghost" do %>
           <i class="bi bi-shop me-1 text-white-50"></i>Vendors
         <% end %>
+        <%= link_to floor_maps_path, class: "btn btn-dark btn-sm px-3 py-2 dash-btn-ghost" do %>
+          <i class="bi bi-map me-1 text-info"></i>Floor Maps
+        <% end %>
         <%= link_to sponsors_path, class: "btn btn-dark btn-sm px-3 py-2 dash-btn-ghost" do %>
           <i class="bi bi-briefcase me-1 text-white-50"></i>Sponsors
         <% end %>
@@ -227,6 +230,7 @@
           <tr>
             <th scope="col" class="ps-4">Event</th>
             <th scope="col">Date</th>
+            <th scope="col" class="text-center">Floor Map</th>
             <th scope="col" class="text-center">Vendors</th>
             <th scope="col" class="text-center">Tables</th>
             <% if is_admin %>
@@ -248,6 +252,18 @@
                   <%= event.date.strftime("%b %d, %Y") %>
                 </td>
                 <td class="text-center py-3">
+                  <% if event.floor_map&.image&.attached? %>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-info rounded-pill py-0 px-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#floorMapModal-<%= event.id %>">
+                      <i class="bi bi-map me-1"></i>View
+                    </button>
+                  <% else %>
+                    <span class="text-white-50 small">—</span>
+                  <% end %>
+                </td>
+                <td class="text-center py-3">
                   <span class="dash-pill dash-pill-info"><%= event.vendors.count %></span>
                 </td>
                 <td class="text-center py-3">
@@ -266,7 +282,7 @@
             <% end %>
           <% else %>
             <tr>
-              <td colspan="<%= is_admin ? 5 : 4 %>" class="text-center text-white-50 py-5">
+              <td colspan="<%= is_admin ? 6 : 5 %>" class="text-center text-white-50 py-5">
                 <i class="bi bi-calendar-x fs-2 mb-2 d-block opacity-50"></i>
                 No upcoming events at this time.
               </td>
@@ -276,6 +292,62 @@
       </table>
     </div>
   </div>
+
+  <!-- Floor Map View Modals (read-only) -->
+  <% @events.each do |event| %>
+    <% next unless event.floor_map&.image&.attached? %>
+    <% floor_tables = event.floor_map.floor_tables.where(active: true).order(:label, :id) %>
+    <% assignments_by_table_id = event.table_assignments.index_by(&:floor_table_id) %>
+
+    <div class="modal fade" id="floorMapModal-<%= event.id %>" tabindex="-1" aria-labelledby="floorMapModalLabel-<%= event.id %>" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content bg-dark text-white border border-secondary border-opacity-50">
+          <div class="modal-header border-secondary border-opacity-25">
+            <div>
+              <h5 class="modal-title mb-0" id="floorMapModalLabel-<%= event.id %>"><%= event.title %> — Floor Map</h5>
+              <div class="small text-white-50"><%= event.floor_map.name %> · <%= event.date.strftime("%b %d, %Y") %></div>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="position-relative border border-secondary border-opacity-50 rounded-3 overflow-hidden">
+              <%= image_tag event.floor_map.image, alt: event.floor_map.name, class: "w-100 d-block user-select-none" %>
+
+              <% floor_tables.each do |table| %>
+                <% assignment = assignments_by_table_id[table.id] %>
+                <% taken = assignment.present? && assignment.status != "available" %>
+                <% vendor = assignment&.vendor %>
+                <% vendor_label = vendor&.try(:business_name).presence || vendor&.try(:name).presence || vendor&.try(:handle).presence %>
+                <% show_vendor = taken && vendor_label.present? %>
+                <% price = table.price_override.presence || event.base_price %>
+                <% price_label = price.present? ? number_to_currency(price, precision: 0) : nil %>
+                <% pin_title = [table.label, price_label, (show_vendor ? vendor_label : "Open")].compact.join(" · ") %>
+                <% dims = table.respond_to?(:horizontal?) && table.horizontal? ? "width: 34px; height: 20px;" : "width: 20px; height: 34px;" %>
+
+                <div class="rounded-1 position-absolute shadow <%= taken ? 'bg-secondary' : 'bg-warning' %>"
+                     style="left: <%= table.x_pct %>%; top: <%= table.y_pct %>%; <%= dims %> transform: translate(-50%, -50%);"
+                     title="<%= pin_title %>">
+                  <% if show_vendor %>
+                    <span class="badge bg-dark bg-opacity-75 text-white text-truncate position-absolute start-100 top-50 translate-middle-y ms-1 px-1"
+                          style="font-size: 0.62rem; max-width: 96px; pointer-events: none;"
+                          title="<%= vendor_label %>">
+                      <%= vendor_label %>
+                    </span>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+            <div class="small text-white-50 mt-2">
+              Yellow = open, gray = assigned.
+            </div>
+          </div>
+          <div class="modal-footer border-secondary border-opacity-25">
+            <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
 
   <!-- Past Events Collapsible Section -->
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">

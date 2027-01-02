@@ -1,0 +1,33 @@
+<div class="portal container py-4 py-md-5 text-light">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <div class="portal-eyebrow mb-1"><%= @event.title %></div>
+      <h1 class="h4 text-white mb-0">Select Your Tables</h1>
+    </div>
+    <%= link_to "Back to Portal",
+          vendor_path(@vendor || current_vendor, vendor_id: (current_user&.admin? ? @vendor&.id : nil)),
+          class: "btn btn-sm btn-outline-light rounded-pill px-3" %>
+  </div>
+
+  <% if @event.floor_map&.image&.attached? && @floor_tables.any? %>
+    <%= form_with url: event_table_selection_path(@event, vendor_id: (current_user&.admin? ? @vendor&.id : nil)),
+                  method: :patch,
+                  local: true do %>
+      <%= render "vendor_signups/table_picker",
+            event: @event,
+            floor_tables: @floor_tables,
+            assignments_by_table_id: @assignments_by_table_id,
+            selected_table_ids: @selected_table_ids,
+            current_vendor_id: @vendor&.id,
+            max_tables: @max_tables %>
+
+      <div class="d-flex justify-content-end gap-2">
+        <%= submit_tag "Save Table Selection", class: "btn btn-warning text-dark rounded-pill px-4" %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="portal-card p-4 text-center text-white-50">
+      No floor map is published for this event yet.
+    </div>
+  <% end %>
+</div>

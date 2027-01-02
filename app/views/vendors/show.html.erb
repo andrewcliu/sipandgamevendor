@@ -319,16 +319,24 @@
                   <% end %>
                 </td>
                 <td class="text-end pe-4 py-3">
-                  <% if info.present? %>
-                    <button type="button"
-                            class="btn btn-sm btn-outline-info rounded-pill px-3"
-                            data-bs-toggle="modal"
-                            data-bs-target="#eventInfoModal-<%= reg.event.id %>">
-                      <i class="fa-solid fa-circle-info me-1"></i>View Info
-                    </button>
-                  <% else %>
-                    <span class="text-white-50 small">-</span>
-                  <% end %>
+                  <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                    <% if reg.event&.floor_map&.image&.attached? %>
+                      <% table_selection_url = current_user&.admin? ? event_table_selection_path(reg.event, vendor_id: @vendor.id) : event_table_selection_path(reg.event) %>
+                      <%= link_to table_selection_url, class: "btn btn-sm btn-warning text-dark rounded-pill px-3" do %>
+                        <i class="fa-solid fa-map-pin me-1"></i>Tables
+                      <% end %>
+                    <% end %>
+                    <% if info.present? %>
+                      <button type="button"
+                              class="btn btn-sm btn-outline-info rounded-pill px-3"
+                              data-bs-toggle="modal"
+                              data-bs-target="#eventInfoModal-<%= reg.event.id %>">
+                        <i class="fa-solid fa-circle-info me-1"></i>View Info
+                      </button>
+                    <% elsif !reg.event&.floor_map&.image&.attached? %>
+                      <span class="text-white-50 small">-</span>
+                    <% end %>
+                  </div>
                 </td>
               </tr>
             <% end %>

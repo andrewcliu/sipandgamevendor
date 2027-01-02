@@ -171,6 +171,7 @@
     <% end %>
 
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="author" content="Sip and Game">
     <meta name="robots" content="index, follow">
@@ -194,7 +195,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <link rel="apple-touch-icon" href="<%= image_path('Untitled design.jpg') %>">
     <%= stylesheet_link_tag 'application', media: 'all' %>
-    <%= javascript_include_tag 'application' %>
+    <%= javascript_importmap_tags %>
   </head>
 
   <body>
@@ -286,6 +287,7 @@
                     class: "btn btn-sm btn-outline-light rounded-pill px-3 #{current_page?(dashboard_path) ? 'active' : ''}" do %>
                 <i class="bi bi-speedometer2 me-1"></i>Dashboard
               <% end %>
+  
               <%= button_to "Sign Out", logout_path,
                     method: :delete,
                     class: "btn btn-sm btn-danger rounded-pill px-3 w-100" %>

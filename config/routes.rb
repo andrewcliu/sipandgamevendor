@@ -1,7 +1,8 @@
 Rails.application.routes.draw do
-  # Public QR redirect routes (permanent URLs to print)
 
-
+  resources :floor_maps do
+    resources :floor_tables, only: %i[create update destroy]
+  end
   # Admin management for QR redirects
   resources :qr_redirects, except: [:show]
 
@@ -20,6 +21,7 @@ Rails.application.routes.draw do
   resources :events do
     resources :vendor_signups, only: [:new, :create]
     resources :check_ins, only: [:index, :new, :create, :destroy]
+    resource :table_selection, only: [:show, :update], controller: "event_table_selections"
   end
   resources :marketplace_requests, path: "marketplace" do
     member do

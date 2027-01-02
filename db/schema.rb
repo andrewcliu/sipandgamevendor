@@ -10,9 +10,37 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2027_01_01_064656) do
+ActiveRecord::Schema[7.2].define(version: 2027_01_01_234737) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
 
   create_table "attendee_rewards", force: :cascade do |t|
     t.bigint "attendee_id", null: false
@@ -87,7 +115,34 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_064656) do
     t.time "end_time"
     t.string "address"
     t.decimal "base_price", precision: 8, scale: 2
+    t.bigint "floor_map_id"
+    t.boolean "enable_floor_map", default: false, null: false
     t.index ["checkin_code"], name: "index_events_on_checkin_code", unique: true
+    t.index ["floor_map_id"], name: "index_events_on_floor_map_id"
+  end
+
+  create_table "floor_maps", force: :cascade do |t|
+    t.string "name"
+    t.string "location"
+    t.integer "width_px"
+    t.integer "height_px"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "floor_tables", force: :cascade do |t|
+    t.bigint "floor_map_id", null: false
+    t.string "label"
+    t.decimal "x_pct"
+    t.decimal "y_pct"
+    t.decimal "width_pct"
+    t.decimal "height_pct"
+    t.decimal "price_override"
+    t.boolean "active"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "orientation", default: "vertical", null: false
+    t.index ["floor_map_id"], name: "index_floor_tables_on_floor_map_id"
   end
 
   create_table "marketplace_requests", force: :cascade do |t|
@@ -131,6 +186,18 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_064656) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "table_assignments", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.bigint "floor_table_id", null: false
+    t.bigint "vendor_id", null: false
+    t.string "status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_table_assignments_on_event_id"
+    t.index ["floor_table_id"], name: "index_table_assignments_on_floor_table_id"
+    t.index ["vendor_id"], name: "index_table_assignments_on_vendor_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email"
     t.string "password_digest"
@@ -163,11 +230,18 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_064656) do
     t.index ["event_id"], name: "index_vendors_on_event_id"
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "attendee_rewards", "attendees"
   add_foreign_key "check_ins", "attendees"
   add_foreign_key "check_ins", "events"
   add_foreign_key "event_infos", "events"
+  add_foreign_key "events", "floor_maps"
+  add_foreign_key "floor_tables", "floor_maps"
   add_foreign_key "marketplace_requests", "attendees"
   add_foreign_key "marketplace_requests", "vendors"
+  add_foreign_key "table_assignments", "events"
+  add_foreign_key "table_assignments", "floor_tables"
+  add_foreign_key "table_assignments", "vendors"
   add_foreign_key "vendors", "events"
 end

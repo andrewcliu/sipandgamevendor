@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  floor_map: one
+  label: MyString
+  x_pct: 9.99
+  y_pct: 9.99
+  width_pct: 9.99
+  height_pct: 9.99
+  price_override: 9.99
+  active: false
+
+two:
+  floor_map: two
+  label: MyString
+  x_pct: 9.99
+  y_pct: 9.99
+  width_pct: 9.99
+  height_pct: 9.99
+  price_override: 9.99
+  active: false

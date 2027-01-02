@@ -1,0 +1,47 @@
+<%= form_with model: floor_map, local: true, multipart: true do |f| %>
+  <% if floor_map.errors.any? %>
+    <div class="alert alert-danger rounded-3">
+      <div class="small mb-1">Please fix the following:</div>
+      <ul class="mb-0 small">
+        <% floor_map.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-12 col-md-6">
+      <%= f.label :name, "Map Name", class: "form-label" %>
+      <%= f.text_field :name, class: "form-control", required: true, placeholder: "e.g., Pacific Lighthouse Main Room" %>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <%= f.label :location, "Venue / Location", class: "form-label" %>
+      <%= f.text_field :location, class: "form-control", placeholder: "e.g., Alameda, CA" %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :image, "Floor Map Image", class: "form-label" %>
+      <%= f.file_field :image, class: "form-control", accept: "image/png,image/jpeg,image/webp" %>
+      <% if floor_map.persisted? && floor_map.image.attached? %>
+        <div class="form-text">Current file: <%= floor_map.image.filename %> (upload a new file only to replace it).</div>
+      <% end %>
+    </div>
+
+    <div class="col-6 col-md-3">
+      <%= f.label :width_px, "Width (px, optional)", class: "form-label" %>
+      <%= f.number_field :width_px, class: "form-control", min: 1 %>
+    </div>
+
+    <div class="col-6 col-md-3">
+      <%= f.label :height_px, "Height (px, optional)", class: "form-label" %>
+      <%= f.number_field :height_px, class: "form-control", min: 1 %>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <%= f.submit floor_map.new_record? ? "Create Floor Map" : "Save Changes", class: "btn btn-primary" %>
+    <%= link_to "Cancel", floor_map.new_record? ? floor_maps_path : floor_map_path(floor_map), class: "btn btn-outline-light" %>
+  </div>
+<% end %>

@@ -218,9 +218,11 @@ class VendorsController < ApplicationController
     @vendor = Vendor.find(params[:id])
     event = @vendor.event
 
-    @vendor.destroy
-
-    redirect_to event_path(event), notice: "Vendor was successfully deleted.", status: :see_other
+    if @vendor.destroy
+      redirect_to event_path(event), notice: "Vendor was successfully deleted.", status: :see_other
+    else
+      redirect_to event_path(event), alert: @vendor.errors.full_messages.to_sentence.presence || "Could not delete vendor.", status: :see_other
+    end
   end
 
   # PATCH/PUT /vendors/:id (Admin only)

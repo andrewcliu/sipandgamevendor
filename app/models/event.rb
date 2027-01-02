@@ -1,4 +1,6 @@
 class Event < ApplicationRecord
+  belongs_to :floor_map, optional: true
+  has_many :table_assignments, dependent: :destroy
   has_many :check_ins, dependent: :destroy
   has_many :attendees, through: :check_ins
   has_many :vendors, dependent: :destroy
@@ -7,6 +9,10 @@ class Event < ApplicationRecord
   validates :checkin_code, uniqueness: true, allow_blank: true
   validates :max_vendors, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validates :base_price, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+
+  def has_floor_map_selection?
+    enable_floor_map? && floor_map&.image&.attached?
+  end
 
   def vendor_capacity_reached?
     max_vendors.present? && vendors.count >= max_vendors

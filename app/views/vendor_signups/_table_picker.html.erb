@@ -1,0 +1,63 @@
+<% if event.floor_map&.image&.attached? && floor_tables.any? %>
+  <% max_tables = local_assigns[:max_tables] %>
+  <% max_tables_int = max_tables.present? ? max_tables.to_i : nil %>
+  <div class="mb-4"
+       data-controller="table-picker"
+       <% if max_tables_int && max_tables_int > 0 %>data-table-picker-max-value="<%= max_tables_int %>"<% end %>>
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <label class="form-label mb-0">Select Tables</label>
+      <% if max_tables_int && max_tables_int > 0 %>
+        <span class="small text-white-50">
+          <span data-table-picker-target="count"><%= selected_table_ids.size %></span> / <%= max_tables_int %> max
+        </span>
+      <% end %>
+    </div>
+
+    <div class="position-relative border border-secondary border-opacity-50 rounded-3 overflow-hidden mb-2">
+      <%= image_tag event.floor_map.image, alt: event.floor_map.name, class: "w-100 d-block user-select-none" %>
+
+      <% floor_tables.each do |table| %>
+        <% assignment = assignments_by_table_id[table.id] %>
+        <% taken = assignment.present? && assignment.status != "available" && assignment.vendor_id != current_vendor_id %>
+        <% checked = selected_table_ids.include?(table.id) %>
+        <% price = table.price_override.presence || event.base_price %>
+        <% vendor = assignment&.vendor %>
+        <% vendor_label = vendor&.try(:business_name).presence || vendor&.try(:name).presence || vendor&.try(:handle).presence %>
+        <% show_vendor = assignment.present? && assignment.status != "available" && vendor_label.present? %>
+        <% price_label = price.present? ? number_to_currency(price, precision: 0) : nil %>
+        <% pin_title = [table.label, price_label, (show_vendor ? vendor_label : nil)].compact.join(" · ") %>
+        <% dims = table.respond_to?(:horizontal?) && table.horizontal? ? "width: 34px; height: 20px;" : "width: 20px; height: 34px;" %>
+
+        <button type="button"
+                class="btn btn-sm rounded-1 position-absolute shadow <%= taken ? 'btn-secondary disabled' : (checked ? 'btn-success' : 'btn-warning text-dark') %>"
+                style="left: <%= table.x_pct %>%; top: <%= table.y_pct %>%; <%= dims %> padding: 0; transform: translate(-50%, -50%);"
+                title="<%= pin_title %>"
+                aria-label="<%= pin_title %>"
+                data-table-picker-target="pin"
+                data-table-id="<%= table.id %>"
+                data-permanently-disabled="<%= taken %>"
+                data-action="click->table-picker#toggle"
+                <%= "disabled aria-disabled='true'" if taken %>>
+          <span class="visually-hidden"><%= pin_title %></span>
+
+          <% if show_vendor %>
+            <span class="badge bg-dark bg-opacity-75 text-white text-truncate position-absolute start-100 top-50 translate-middle-y ms-1 px-1"
+                  style="font-size: 0.62rem; max-width: 96px; pointer-events: none;"
+                  title="<%= vendor_label %>">
+              <%= vendor_label %>
+            </span>
+          <% end %>
+        </button>
+      <% end %>
+    </div>
+
+    <div data-table-picker-target="inputs">
+      <% selected_table_ids.each do |id| %>
+        <input type="hidden" name="floor_table_ids[]" value="<%= id %>" data-table-id="<%= id %>">
+      <% end %>
+    </div>
+    <div class="form-text">
+      Green = selected, yellow = open, gray = taken.<%= " Max #{max_tables_int} #{'table'.pluralize(max_tables_int)} per vendor." if max_tables_int && max_tables_int > 0 %>
+    </div>
+  </div>
+<% end %>
