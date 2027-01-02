@@ -122,7 +122,7 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_234737) do
   end
 
   create_table "floor_maps", force: :cascade do |t|
-    t.string "name"
+    t.string "name", null: false
     t.string "location"
     t.integer "width_px"
     t.integer "height_px"
@@ -132,13 +132,13 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_234737) do
 
   create_table "floor_tables", force: :cascade do |t|
     t.bigint "floor_map_id", null: false
-    t.string "label"
-    t.decimal "x_pct"
-    t.decimal "y_pct"
-    t.decimal "width_pct"
-    t.decimal "height_pct"
-    t.decimal "price_override"
-    t.boolean "active"
+    t.string "label", null: false
+    t.decimal "x_pct", precision: 6, scale: 3, null: false
+    t.decimal "y_pct", precision: 6, scale: 3, null: false
+    t.decimal "width_pct", precision: 6, scale: 3
+    t.decimal "height_pct", precision: 6, scale: 3
+    t.decimal "price_override", precision: 8, scale: 2
+    t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "orientation", default: "vertical", null: false
@@ -189,10 +189,11 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_234737) do
   create_table "table_assignments", force: :cascade do |t|
     t.bigint "event_id", null: false
     t.bigint "floor_table_id", null: false
-    t.bigint "vendor_id", null: false
-    t.string "status"
+    t.bigint "vendor_id"
+    t.string "status", default: "available", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["event_id", "floor_table_id"], name: "index_table_assignments_on_event_id_and_floor_table_id", unique: true
     t.index ["event_id"], name: "index_table_assignments_on_event_id"
     t.index ["floor_table_id"], name: "index_table_assignments_on_floor_table_id"
     t.index ["vendor_id"], name: "index_table_assignments_on_vendor_id"
